@@ -53,6 +53,16 @@ try {
       assert.ok((await sources.locator("div").first().innerText()).length > 20);
     }
   }
+  await check("¿Tiene experiencia?", "es", /^Sí.*10 años.*AWS/);
+  await check("¿Sabe de K8s?", "es", /^Sí.*Kubernetes/);
+  await context.setOffline(false);
+  await page.reload();
+  await activate();
+  assert.equal(await page.locator(".ask-reply").count(), 2);
+  await context.setOffline(true);
+  await check("¿Dónde lo usó?", "es", /KRAM.PRO|Comunistone|BB Phone/);
+  await check("¿Qué versiones actualizó?", "es", /1\.20.*1\.22/);
+  await check("¿Y con Rust?", "es", /No encuentro/, false);
   await check("que sabe hacer cristo", "es", /AWS|Kubernetes|Claude|OpenAI|Amazon EKS/);
   await check("que sabe hacer cristo\\\\ 🎮", "es", /AWS|Kubernetes|Claude|OpenAI|Amazon EKS/);
   await check("What has he done with EKS?", "en", /Amazon EKS/);
@@ -71,6 +81,10 @@ try {
   await activate();
   assert.equal(models().length, 2, "Models were downloaded again");
   assert.ok(await page.locator(".ask").evaluate(el => el.scrollWidth <= el.clientWidth));
+  assert.ok(await page.locator(".ask-reply").count() > 10);
+  await page.getByRole("button", { name: "Clear history" }).click();
+  assert.equal(await page.locator(".ask-reply").count(), 0);
+  assert.equal(await page.evaluate(() => localStorage.getItem("cv-quest.chat.v1")), null);
   await page.getByRole("button", { name: "Remove models" }).click();
   await page.getByRole("button", { name: "Enable local AI" }).waitFor();
   assert.ok(requests.every(r => r.origin === base && !r.search), "Unexpected external or query request");

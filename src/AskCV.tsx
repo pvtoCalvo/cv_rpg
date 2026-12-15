@@ -1,39 +1,41 @@
 import { useEffect, useRef, useState } from "react";
-import type { Answer, LocalCV, Progress } from "./ragEngine";
+import { chatKey, readChat, saveChat } from "./chatMemory";
+import type { Turn, LocalCV, Progress } from "./ragEngine";
 import type { ResumeLang } from "./types";
 import { cacheState, clearModels } from "./ragCache";
 import "./ask.css";
 
 const copy = {
   es: {
-    open: "Preguntar al CV", title: "Pregunta por Cristo", intro: "Explora mi experiencia",
-    help: "Puedes preguntar en español o en inglés. La IA busca en el CV y combina frases de los apartados más relevantes.",
+    open: "Preguntar al CV", title: "Chat con el CV de Cristo", intro: "Explora mi experiencia",
+    help: "Pregúntame por la experiencia de Cristo en español o inglés. Puedes hacer preguntas de seguimiento y consultar las fuentes.",
     size: "Primera descarga de unos 545 MB. El navegador guardará los modelos si tiene espacio. Puede tardar más en móvil.",
-    privacy: "Tus preguntas se quedan en este dispositivo.", start: "Activar IA local", resume: "Abrir asistente",
+    privacy: "El chat se guarda en este navegador hasta que borres el historial.", start: "Activar IA local", resume: "Continuar chat",
     storage: "Borrar modelos", cached: "Los dos modelos están guardados en este navegador.", licenses: "Licencias",
     close: "Cerrar", cancel: "Cancelar", download: "Preparando modelos", loading: "Cargando IA local",
     indexing: "Leyendo el CV", thinking: "Buscando en el CV…", ask: "Enviar", placeholder: "Escribe tu pregunta…",
-    language: "Idioma de respuesta", sources: "Ver fuentes", reset: "Limpiar chat", note: "La IA puede equivocarse. Comprueba las fuentes.",
+    language: "Idioma de respuesta", sources: "Ver fuentes", reset: "Borrar historial", note: "La IA puede equivocarse. Comprueba las fuentes.",
     error: "No se pudo iniciar la IA. Comprueba la conexión y la memoria disponible e inténtalo de nuevo.",
+    temporary: "No se pudo guardar el historial. El chat solo estará disponible en esta pestaña.",
     failed: "No se pudo completar la respuesta. Prueba otra vez.", retry: "Reintentar",
-    examples: ["¿Qué sabe hacer Cristo?", "¿Qué ha hecho en IA?", "¿Qué versiones de Kubernetes actualizó?"]
+    examples: ["¿Tiene experiencia?", "¿Sabe de K8s?", "¿Qué ha hecho en IA?"]
   },
   en: {
-    open: "Ask the CV", title: "Ask about Cristo", intro: "Explore my experience",
-    help: "Ask in English or Spanish. Local AI searches my CV and combines sentences from the most relevant sections.",
+    open: "Ask the CV", title: "Chat about Cristo", intro: "Explore my experience",
+    help: "Ask about Cristo’s experience in English or Spanish. You can ask follow-up questions and check the sources.",
     size: "About 545 MB on first use. Your browser saves the models if space allows. It may take longer on mobile.",
-    privacy: "Your questions stay on this device.", start: "Enable local AI", resume: "Open assistant",
+    privacy: "Your chat stays in this browser until you clear the history.", start: "Enable local AI", resume: "Continue chat",
     storage: "Remove models", cached: "Both models are saved in this browser.", licenses: "Licenses",
     close: "Close", cancel: "Cancel", download: "Preparing models", loading: "Loading local AI",
     indexing: "Reading the CV", thinking: "Searching the CV…", ask: "Send", placeholder: "Ask a question…",
-    language: "Answer language", sources: "View sources", reset: "Clear chat", note: "AI can make mistakes. Check the sources.",
+    language: "Answer language", sources: "View sources", reset: "Clear history", note: "AI can make mistakes. Check the sources.",
     error: "Could not start the AI. Check your connection and available memory, then try again.",
+    temporary: "Storage unavailable. This chat is only available in this tab.",
     failed: "Could not complete the answer. Please try again.", retry: "Retry",
-    examples: ["What can Cristo do?", "What has he done with AI?", "Has he deployed models on GPUs?"]
+    examples: ["What can Cristo do?", "Does he know K8s?", "What has he done with AI?"]
   }
 };
 
-type Turn = Answer & { question: string };
 
 export function AskCV({ lang }: { lang: ResumeLang }) {
   const t = copy[lang];
@@ -48,9 +50,25 @@ export function AskCV({ lang }: { lang: ResumeLang }) {
   const [cached, setCached] = useState<"empty" | "ready" | "partial">("empty");
   const [error, setError] = useState(false);
   const [mode, setMode] = useState<"auto" | ResumeLang>("auto");
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const [turns, setTurns] = useState<Turn[]>(readChat);
+  const [temporary, setTemporary] = useState(false);
   const [question, setQuestion] = useState("");
   const [pending, setPending] = useState("");
+
+  function remember(history: Turn[]) {
+    setTurns(history);
+    setTemporary(!saveChat(history));
+  }
+
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (event.key !== chatKey && event.key !== null) return;
+      task.current?.abort();
+      setTurns(readChat());
+    }
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, []);
 
   function release() {
     void engine.current?.close();
@@ -111,9 +129,9 @@ export function AskCV({ lang }: { lang: ResumeLang }) {
     setQuestion("");
     setError(false);
     try {
-      const answer = await engine.current.ask(query, mode, lang, controller.signal);
+      const answer = await engine.current.ask(query, mode, lang, controller.signal, turns);
       controller.signal.throwIfAborted();
-      setTurns(history => [...history.slice(-19), { question: query, ...answer }]);
+      remember([...turns, { question: query, ...answer }]);
     } catch {
       setQuestion(query);
       setError(!controller.signal.aborted);
@@ -125,7 +143,6 @@ export function AskCV({ lang }: { lang: ResumeLang }) {
 
   async function remove() {
     release();
-    setTurns([]);
     setError(false);
     await clearModels();
     setCached("empty");
@@ -188,12 +205,12 @@ export function AskCV({ lang }: { lang: ResumeLang }) {
             {pending ? <button type="button" className="button" onClick={() => task.current?.abort()}>{t.cancel}</button>
               : <button className="button ask-action" disabled={!question.trim()}>{t.ask}</button>}
           </div>
-          <small>{t.note}</small>
+          <small>{temporary ? t.temporary : t.note}</small>
         </form>
       </>}
       <footer>
         <a href="/ai-licenses.txt" target="_blank" rel="noopener noreferrer">{t.licenses}</a>
-        {!!turns.length && !pending && <button type="button" onClick={() => setTurns([])}>{t.reset}</button>}
+        {!!turns.length && !pending && progress === null && <button type="button" onClick={() => { remember([]); setQuestion(""); }}>{t.reset}</button>}
         {cached !== "empty" && !pending && progress === null && <button type="button" onClick={remove}>{t.storage}</button>}
       </footer>
     </dialog>
