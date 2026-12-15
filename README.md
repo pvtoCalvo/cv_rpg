@@ -1,14 +1,15 @@
-# RPG Cristo Fernando
+# CV Quest · Cristo Fernando
 
-SPA en React + Vite + TypeScript con estilo RPG pixel-art para presentar el CV.
+CV interactivo en React, Vite y TypeScript. El sitio funciona con los recursos del propio proyecto, incluidos el paisaje, los personajes, los iconos y las fuentes.
 
-## Caracteristicas
-- Interfaz RPG con personaje animado por niveles de experiencia.
-- Cambio de idioma EN/ES (EN por defecto).
-- Timeline de experiencia interactivo.
-- Vista de impresion para guardar en PDF.
-- SPA independiente de comparaciones tecnicas en path `/comparaciones`.
-- Soporte Docker con Nginx y fallback SPA.
+## Recorrido
+
+- **Experiencia** abre el puesto más reciente. Al elegir otra empresa cambian el personaje, el nivel, la barra de XP y las habilidades de esa etapa.
+- **Habilidades** muestra las competencias acumuladas y separa las de las etapas posteriores. **Logros** reúne las certificaciones y los resultados. **Perfil** incluye el resumen, los idiomas y los datos de contacto.
+- El idioma predeterminado es inglés. El enlace `/?lang=es` abre la versión española. Las secciones admiten enlaces directos como `/?lang=es#skills`.
+- **Guardar PDF** abre el diálogo de impresión con el CV completo en el idioma seleccionado. También funciona desde cualquier sección. Usa A4 y desactiva los encabezados y pies del navegador para obtener dos páginas.
+- Las guías de AWS y Azure están en `/comparaciones/`. En pantallas pequeñas, se eligen con un desplegable y las tablas se desplazan horizontalmente.
+- La interfaz respeta la preferencia del sistema para reducir el movimiento.
 
 ## Requisitos
 - Node.js 20+ (recomendado)
@@ -80,13 +81,15 @@ docker compose up -d
 
 ## Estructura principal
 - `src/App.tsx`: UI principal y logica RPG.
-- `src/resume.data.ts`: datos base del CV.
+- `src/resume.data.ts` y `src/resume.es.ts` contienen los datos del CV en inglés y español. Las dos listas de experiencia siguen el mismo orden, de la más reciente a la más antigua.
 - `src/resume.builders.ts`: generacion de contenido/markdown/json.
-- `src/styles.css`: estilos pixel-art y vista de impresion.
+- `src/theme.css` contiene la paleta, los marcos y las fuentes compartidas. `src/styles.css` define las vistas del CV.
+- `src/PrintResume.tsx` y `src/print.css` definen la versión para impresión.
+- `src/Icon.tsx` y `public/sword.svg` contienen los iconos pixelados.
 - `comparaciones/index.html`: entrada de la SPA independiente de comparaciones.
 - `src/comparaciones/`: codigo React de comparaciones (navegacion y render Markdown).
 - `docs/`: guias Markdown fuente para comparaciones (AWS/monitorizacion/otros).
-- `public/sprites/`: sprite sheets del personaje.
+- `public/realm.webp` es el paisaje. `public/sprites/heroes.webp` y `public/sprites/locations.webp` son hojas de sprites de 2 × 2, ordenadas por etapa de izquierda a derecha y de arriba abajo.
 - `Dockerfile`: build y runtime con Nginx.
 - `docker-compose.yml`: servicio Docker (puerto `8081`).
 - `docker-compose.prod.yml`: configuracion Docker para produccion.
@@ -94,6 +97,5 @@ docker compose up -d
 
 ## Notas
 - Si el puerto `8081` ya esta ocupado en tu servidor, cambia `docker-compose.yml`.
-- Para exportar PDF usa el boton `Print / Save PDF` en la web.
 - Para cambiar el puerto en produccion, ajusta `CV_PORT` en `.env`.
 - Para agregar nuevas comparativas, crea un `.md` dentro de `docs/`; la SPA `/comparaciones` lo carga automaticamente.
