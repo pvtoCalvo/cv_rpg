@@ -7,7 +7,7 @@ export const candidateData: CandidateData = {
     email: "cv@kram.pro",
     linkedin: "linkedin.com/in/cristo-abadia",
     work_authorization: "EU passport holder",
-    work_preferences: "Remoto, Híbrido, Presencial (Flexible)"
+    work_preferences: "Remote, hybrid or on-site (flexible)"
   },
   summary_facts: [
     "10+ years owning production reliability, delivery standards, and operational excellence",
@@ -31,7 +31,7 @@ export const candidateData: CandidateData = {
     "Infrastructure as Code (Terraform, Ansible)",
     "CI/CD and Release Safety (GitLab CI, Argo CD, GitHub Actions)",
     "Observability (Prometheus, Grafana, Datadog, ELK, CloudWatch)",
-    "Incident Management; RCA/Postmortems; On-call Operations",
+    "Incident Management, RCA/Postmortems, On-call Operations",
     "SLOs and Alert Hygiene",
     "Resilience/DR (failover, backup/restore validation)",
     "Linux & Networking (TCP/IP, DNS, TLS)",
@@ -48,11 +48,11 @@ export const candidateData: CandidateData = {
       role: "Production and Systems Engineer",
       dates: "Nov 2022 - Present",
       bullets: [
-        "Owned design and operation of production Kubernetes platform patterns (multi-AZ connectivity, ingress/LB/WAF, network segmentation, storage/CSI, rollout strategies).",
-        "Introduced diagnostics and operational visibility for kernel/disk/NIC issues and Kubernetes node health; reduced time-to-root-cause by 35%.",
-        "Standardized cloud networking and IAM changes with Infrastructure as Code, adding drift detection, policy checks, operational runbooks, and API-driven automation workflows in Python and PHP/Laravel.",
-        "Improved release reliability by embedding checks and controls for infrastructure/platform changes and promoting consistent delivery practices.",
-        "Led incident response and postmortems end-to-end; converted findings into preventative fixes and platform standards."
+        "Designed and operated production Kubernetes platforms across availability zones, including ingress, load balancing, WAF, network segmentation, CSI storage and rollouts.",
+        "Cut time to root cause by 35% with diagnostics for kernel, disk, network interface and Kubernetes node health.",
+        "Standardized cloud networking and IAM with infrastructure as code, drift detection, policy checks, runbooks and API automation in Python and PHP/Laravel.",
+        "Improved release reliability by adding consistent checks for infrastructure and platform changes.",
+        "Led incident response and postmortems, turning findings into preventive fixes and platform standards."
       ]
     },
     {
@@ -244,11 +244,11 @@ export const profileConfigs: Record<ProfileKey, ProfileConfig> = {
     },
     summary: {
       es: [
-        "10+ años combinando fiabilidad en producción, estándares de entrega y excelencia operativa.",
-        "Experiencia en Cloud y Kubernetes construyendo foundations, guardrails y operación estable.",
-        "Disponibilidad para guardias on-call y respuesta a incidentes.",
-        "Aplica observabilidad, incident management y postmortems para mejoras permanentes.",
-        "Perfil hands-on de liderazgo técnico transversal: dirección, ejecución y eliminación de bloqueos."
+        "Llevo más de 10 años mejorando la fiabilidad en producción, los procesos de entrega y las operaciones.",
+        "Diseño y opero plataformas en la nube con Kubernetes y controles para que los equipos desplieguen de forma segura.",
+        "Estoy disponible para guardias y respuesta a incidentes.",
+        "Uso la observabilidad y las revisiones de incidentes para corregir problemas de raíz.",
+        "Trabajo con varios equipos para definir la dirección técnica, implementar soluciones y eliminar bloqueos."
       ],
       en: [
         "10+ years balancing production reliability, delivery standards, and operational excellence.",
@@ -264,10 +264,10 @@ export const profileConfigs: Record<ProfileKey, ProfileConfig> = {
     },
     focusBullets: {
       es: [
-        "Equilibrio entre estabilidad operativa y velocidad de entrega con controles de release.",
+        "Controles de despliegue para equilibrar estabilidad y rapidez de entrega.",
         "IaC, CI/CD y observabilidad como base común para operación y entrega confiables.",
-        "Respuesta a incidentes y RCA integradas con mejoras de plataforma.",
-        "Automatización y estandarización de operaciones day-2 para reducir toil."
+        "Mejoras de plataforma a partir del análisis de las causas de los incidentes.",
+        "Automatización de las operaciones diarias para reducir tareas repetitivas."
       ],
       en: [
         "Balances operational stability with delivery speed through release controls.",

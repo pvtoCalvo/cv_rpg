@@ -1,453 +1,327 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { Icon } from "./Icon";
+import { PrintResume } from "./PrintResume";
 import { buildProfileResume, buildResumeJson, buildResumeMarkdown, getSectionOrder } from "./resume.builders";
 import { initWebMCP } from "./webmcp";
-import type { ProfileKey, ResumeLang, SectionMeta } from "./types";
+import type { ProfileResume, ResumeLang } from "./types";
 
-const DEFAULT_PROFILE: ProfileKey = "hybrid";
-const LANG_ORDER: ResumeLang[] = ["en", "es"];
+const sections = [
+  { id: "experience", icon: "map", en: "Experience", es: "Experiencia" },
+  { id: "skills", icon: "flask", en: "Skills", es: "Habilidades" },
+  { id: "achievements", icon: "trophy", en: "Achievements", es: "Logros" },
+  { id: "profile", icon: "profile", en: "Profile", es: "Perfil" }
+] as const;
 
-function sectionTitleContact(lang: ResumeLang): string {
-  return lang === "es" ? "Permiso de trabajo" : "Work authorization";
+const copy = {
+  en: {
+    skip: "Skip to content", nav: "Résumé", lang: "Language", print: "Save PDF",
+    printHint: "Print or save the complete CV as a PDF", mail: "Contact me",
+    level: "LVL", xp: "Experience", log: "Quest log", quest: "Quest", ongoing: "In progress",
+    done: "Completed", later: "Later quests", skills: "Skills unlocked", all: "All skills", leadership: "Technical leadership",
+    certs: "Certifications", results: "Impact", profile: "About me", languages: "Languages",
+    work: "Work authorization", preferences: "Work preferences", guides: "Cloud guides"
+  },
+  es: {
+    skip: "Saltar al contenido", nav: "Currículum", lang: "Idioma", print: "Guardar PDF",
+    printHint: "Imprimir o guardar el CV completo en PDF", mail: "Contacto",
+    level: "NIV", xp: "Experiencia", log: "Mis misiones", quest: "Misión", ongoing: "En curso",
+    done: "Completada", later: "Misiones posteriores", skills: "Habilidades desbloqueadas", all: "Ver todas", leadership: "Liderazgo técnico",
+    certs: "Certificaciones", results: "Impacto", profile: "Sobre mí", languages: "Idiomas",
+    work: "Permiso de trabajo", preferences: "Preferencias de trabajo", guides: "Guías de nube"
+  }
+};
+
+// Indices in the hybrid résumé's competency list, from the first job to the latest.
+const skillStages = [[14, 9], [7, 8, 16], [3, 2, 4, 5, 6, 10, 11, 12], [0, 1, 13, 15]];
+
+function stageSkills(resume: ProfileResume, stage: number) {
+  const skills = (skillStages[stage] ?? []).map((index) => resume.competencies[index]);
+  if (stage === skillStages.length - 1) skills.push(copy[resume.lang].leadership);
+  return skills;
 }
 
-function sectionTitleWorkPreference(lang: ResumeLang): string {
-  return lang === "es" ? "Preferencia laboral" : "Work preference";
+function readSection() {
+  return sections.find(({ id }) => window.location.hash === `#${id}`) ?? sections[0];
 }
 
-function languageShortLabel(lang: ResumeLang): string {
-  return lang === "es" ? "ES" : "EN";
-}
-
-function uiCopy(lang: ResumeLang): {
-  skipLink: string;
-  heroAria: string;
-  languageSelector: string;
-  actionsLabel: string;
-  printButton: string;
-  timelineTitle: string;
-  timelineHint: string;
-  characterTitle: string;
-  xpLabel: string;
-  levelLabel: string;
-  gearLabel: string;
-  selectedExpLabel: string;
-  summaryTitle: string;
-  impactTitle: string;
-  skillsTitle: string;
-  certifications: string;
-  languages: string;
-} {
-  if (lang === "es") {
-    return {
-      skipLink: "Saltar al contenido",
-      heroAria: "Perfil profesional",
-      languageSelector: "Selector de idioma",
-      actionsLabel: "Acciones",
-      printButton: "Imprimir / Guardar PDF",
-      timelineTitle: "Ruta de Experiencia",
-      timelineHint: "Empieza en Telfy y cada etapa suma XP, nivel y habilidades.",
-      characterTitle: "Personaje",
-      xpLabel: "Experiencia",
-      levelLabel: "Nivel",
-      gearLabel: "Habilidades desbloqueadas",
-      selectedExpLabel: "Mision activa",
-      summaryTitle: "Resumen",
-      impactTitle: "Impacto",
-      skillsTitle: "Habilidades",
-      certifications: "Certificaciones",
-      languages: "Idiomas"
-    };
-  }
-
-  return {
-    skipLink: "Skip to content",
-    heroAria: "Professional profile",
-    languageSelector: "Language selector",
-    actionsLabel: "Actions",
-    printButton: "Print / Save PDF",
-    timelineTitle: "Experience Route",
-    timelineHint: "Starts at Telfy and each stage adds XP, level, and skills.",
-    characterTitle: "Character",
-    xpLabel: "Experience",
-    levelLabel: "Level",
-    gearLabel: "Unlocked skills",
-    selectedExpLabel: "Active quest",
-    summaryTitle: "Summary",
-    impactTitle: "Impact",
-    skillsTitle: "Skills",
-    certifications: "Certifications",
-    languages: "Languages"
-  };
-}
-
-function gearByStage(lang: ResumeLang): string[][] {
-  if (lang === "es") {
-    const stages = [
-      {
-        gear: "Taparrabos",
-        skills: [
-          "Linux & Networking (TCP/IP, DNS, TLS)",
-          "Incident Management; RCA/Postmortems; On-call Operations"
-        ]
-      },
-      {
-        gear: "Pantalones",
-        skills: [
-          "Kubernetes Operations",
-          "Observability (Prometheus, Grafana, Datadog, ELK, CloudWatch)",
-          "MySQL Operations"
-        ]
-      },
-      {
-        gear: "Ropa completa",
-        skills: [
-          "Infrastructure as Code (Terraform, Ansible)",
-          "CI/CD and Release Safety (GitLab CI, Argo CD, GitHub Actions)",
-          "API Development and Integration",
-          "Python Automation",
-          "PHP & Laravel",
-          "SLOs and Alert Hygiene",
-          "Resilience/DR (failover, backup/restore validation)",
-          "Cloud Infrastructure (AWS, Azure)"
-        ]
-      },
-      {
-        gear: "Ropa completa + Espada + Escudo",
-        skills: [
-          "Platform Engineering",
-          "Site Reliability Engineering (SRE)",
-          "Security Baselines/Hardening",
-          "Cost Optimization",
-          "Hands-on leader setting technical direction and removing blockers"
-        ]
-      }
-    ];
-
-    return stages.map((_, index) => stages.slice(0, index + 1).flatMap((current) => current.skills));
-  }
-
-  const stages = [
-    {
-      gear: "Loincloth",
-      skills: [
-        "Linux & Networking (TCP/IP, DNS, TLS)",
-        "Incident Management; RCA/Postmortems; On-call Operations"
-      ]
-    },
-    {
-      gear: "Pants",
-      skills: [
-        "Kubernetes Operations",
-        "Observability (Prometheus, Grafana, Datadog, ELK, CloudWatch)",
-        "MySQL Operations"
-      ]
-    },
-    {
-      gear: "Full outfit",
-      skills: [
-        "Infrastructure as Code (Terraform, Ansible)",
-        "CI/CD and Release Safety (GitLab CI, Argo CD, GitHub Actions)",
-        "API Development and Integration",
-        "Python Automation",
-        "PHP & Laravel",
-        "SLOs and Alert Hygiene",
-        "Resilience/DR (failover, backup/restore validation)",
-        "Cloud Infrastructure (AWS, Azure)"
-      ]
-    },
-    {
-      gear: "Full outfit + Sword + Shield",
-      skills: [
-        "Platform Engineering",
-        "Site Reliability Engineering (SRE)",
-        "Security Baselines/Hardening",
-        "Cost Optimization",
-        "Hands-on leader setting technical direction and removing blockers"
-      ]
-    }
-  ];
-
-  return stages.map((_, index) => stages.slice(0, index + 1).flatMap((current) => current.skills));
-}
-
-function renderSectionContent(
-  sectionId: SectionMeta["id"],
-  resume: ReturnType<typeof buildProfileResume>,
-  copy: ReturnType<typeof uiCopy>,
-  displayLang: ResumeLang
-): JSX.Element | null {
-  if (sectionId === "summary") {
-    return (
-      <ul>
-        {resume.summary.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-    );
-  }
-
-  if (sectionId === "impact") {
-    return (
-      <ul>
-        {resume.impact.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-    );
-  }
-
-  if (sectionId === "focus") {
-    return (
-      <ul>
-        {resume.focusBullets.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-    );
-  }
-
-  if (sectionId === "skills") {
-    return (
-      <ul className="chip-list" aria-label={copy.skillsTitle}>
-        {resume.competencies.map((skill) => (
-          <li className="chip" key={skill}>
-            {skill}
-          </li>
-        ))}
-      </ul>
-    );
-  }
-
-  if (sectionId === "certs") {
-    return (
-      <div className="stack-small">
-        <p>
-          <strong>{copy.certifications}:</strong> {resume.certifications.join(", ")}
-        </p>
-        <p>
-          <strong>{copy.languages}:</strong> {resume.languages.join(", ")}
-        </p>
+function CareerHeader({ resume, stage }: { resume: ProfileResume; stage: number }) {
+  const t = copy[resume.lang];
+  const xp = Math.round(((stage + 1) / resume.experience.length) * 100);
+  return (
+    <div className="hero">
+      <div className="sky" aria-hidden="true">
+        <i /><i /><i /><i /><i /><i /><i /><i />
       </div>
-    );
-  }
+      <div className="wrap">
+        <div className="hud">
+          <div className="hearts"><Icon name="heart" /><Icon name="heart" /><Icon name="heart" /></div>
+          <span className="level">{t.level} {1 + stage * 7}</span>
+          <div className="meter" role="progressbar" aria-label={t.xp} aria-valuenow={xp}>
+            <div style={{ width: `${xp}%` }} />
+          </div>
+          <span className="xp">{xp}% XP</span>
+        </div>
+        <h1>Cristo Fernando</h1>
+        <p className="headline">Platform Lead <span>/</span> Principal DevOps &amp; SRE</p>
+        <div className="contacts">
+          <a className="button" href={`mailto:${resume.contact.email}`}><Icon name="mail" />{t.mail}</a>
+          <a className="button" href={`https://${resume.contact.linkedin}`} target="_blank" rel="noopener noreferrer">
+            <Icon name="linkedin" />LinkedIn<Icon name="external" />
+          </a>
+        </div>
+      </div>
+    </div>
+  );
+}
 
-  if (sectionId === "contact") {
-    return (
-      <ul>
-        <li>{resume.contact.email}</li>
-        <li>{resume.contact.linkedin}</li>
-        <li>
-          {sectionTitleContact(displayLang)}: {resume.contact.work_authorization}
-        </li>
-        {resume.contact.work_preferences ? (
-          <li>
-            {sectionTitleWorkPreference(displayLang)}: {resume.contact.work_preferences}
-          </li>
-        ) : null}
-      </ul>
-    );
-  }
+function QuestLog({ resume, selected, onSelect }: {
+  resume: ProfileResume;
+  selected: number;
+  onSelect: (index: number) => void;
+}) {
+  const t = copy[resume.lang];
+  const stage = resume.experience.length - 1 - selected;
+  const quest = resume.experience[selected];
+  return (
+    <div className="journey">
+      <section aria-labelledby="log-title">
+        <h2 className="section-title" id="log-title"><Icon name="scroll" />{t.log}</h2>
+        <ol className="quest-log">
+          {resume.experience.map((job, index) => {
+            const n = resume.experience.length - 1 - index;
+            return (
+              <li key={job.company}>
+                <button className="quest-button" type="button" aria-pressed={selected === index}
+                  aria-controls="quest-details" onClick={() => onSelect(index)}>
+                  <span className={`sprite location stage-${n}`} aria-hidden="true" />
+                  <span className="quest-label">
+                    <span className="company">{job.company}</span>
+                    <span className="dates">{job.dates.replace(" - ", " – ")}</span>
+                  </span>
+                  <span className="short-name" aria-hidden="true">{job.company.split(/[ .]/)[0]}</span>
+                  <Icon name="caret" />
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+      <article id="quest-details" aria-labelledby="role-title" className="panel quest-detail">
+        <header className="quest-header" aria-live="polite" aria-atomic="true">
+          <div>
+            <div className="quest-meta">
+              <Icon name="flag" />{t.quest} {String(stage + 1).padStart(2, "0")}
+              <span className={selected === 0 ? "status active" : "status"}>{selected === 0 ? t.ongoing : t.done}</span>
+            </div>
+            <h2 id="role-title">{quest.role}</h2>
+            <div className="job-info">
+              <strong>{quest.company}</strong>
+              <span><Icon name="calendar" />{quest.dates.replace(" - ", " – ")}</span>
+            </div>
+          </div>
+          <div className="avatar" key={stage} aria-hidden="true">
+            <span className={`sprite player stage-${stage}`} />
+          </div>
+        </header>
+        <ul className="bullets">
+          {quest.bullets.map((line) => <li key={line}>{line}</li>)}
+        </ul>
+        <section className="rewards">
+          <div className="rewards-heading">
+            <h3><Icon name="flask" />{t.skills}</h3>
+            <a href="#skills">{t.all}<Icon name="caret" /></a>
+          </div>
+          <ul className="tags">
+            {stageSkills(resume, stage).map((skill) => <li key={skill}>{skill.split(" (")[0]}</li>)}
+          </ul>
+        </section>
+      </article>
+    </div>
+  );
+}
 
-  return null;
+function Skills({ resume, selected }: { resume: ProfileResume; selected: number }) {
+  const t = copy[resume.lang];
+  const jobs = resume.experience.map((job, index) => {
+    const stage = resume.experience.length - index - 1;
+    return { company: job.company, stage, skills: stageSkills(resume, stage) };
+  });
+  const unlocked = jobs.slice(selected);
+  const later = jobs.slice(0, selected);
+  const count = (items: typeof jobs) => items.reduce((total, job) => total + job.skills.length, 0);
+
+  const renderJobs = (items: typeof jobs) => (
+    <div className="skill-grid">
+      {items.map(({ company, stage, skills }) => (
+        <article className="panel" key={company}>
+          <h3><span className={`sprite location stage-${stage}`} />{company}</h3>
+          <ul className="tags">
+            {skills.map((skill) => <li key={skill}>{skill}</li>)}
+          </ul>
+        </article>
+      ))}
+    </div>
+  );
+
+  return (
+    <section>
+      <h2 className="section-title">
+        <Icon name="flask" />{sections[1][resume.lang]} · {count(unlocked)}/{count(jobs)}
+      </h2>
+      {renderJobs(unlocked)}
+      {later.length > 0 && (
+        <>
+          <h2 className="section-title"><Icon name="flag" />{t.later}</h2>
+          {renderJobs(later)}
+        </>
+      )}
+    </section>
+  );
+}
+
+function Achievements({ resume }: { resume: ProfileResume }) {
+  const t = copy[resume.lang];
+  return (
+    <div className="journey">
+      <section>
+        <h2 className="section-title"><Icon name="trophy" />{t.certs}</h2>
+        <ul className="badges">
+          {resume.certifications.map((cert) => <li key={cert}><Icon name="star" />{cert}</li>)}
+        </ul>
+      </section>
+      <section className="panel">
+        <h2>{t.results}</h2>
+        <ul className="bullets">
+          {resume.impact.map((line) => <li key={line}>{line}</li>)}
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+function Profile({ resume }: { resume: ProfileResume }) {
+  const t = copy[resume.lang];
+  const summary = resume.sectionOrder.find(({ id }) => id === "summary");
+  return (
+    <div className="journey">
+      <section>
+        <h2 className="section-title"><Icon name="profile" />{t.profile}</h2>
+        <div className="panel profile">
+          <h3>{resume.name}</h3>
+          <p>{resume.headline}</p>
+          <a href={`mailto:${resume.contact.email}`}>{resume.contact.email}</a>
+          <a href={`https://${resume.contact.linkedin}`}>{resume.contact.linkedin}</a>
+          <dl>
+            <dt>{t.languages}</dt><dd>{resume.languages.join(" · ")}</dd>
+            <dt>{t.work}</dt><dd>{resume.contact.work_authorization}</dd>
+            <dt>{t.preferences}</dt><dd>{resume.contact.work_preferences}</dd>
+          </dl>
+        </div>
+      </section>
+      <section className="panel">
+        <h2>{summary?.title}</h2>
+        <ul className="bullets">
+          {resume.summary.map((line) => <li key={line}>{line}</li>)}
+        </ul>
+        <h2>{resume.focusTitle}</h2>
+        <ul className="bullets">
+          {resume.focusBullets.map((line) => <li key={line}>{line}</li>)}
+        </ul>
+      </section>
+    </div>
+  );
 }
 
 export default function App() {
-  const [displayLang, setDisplayLang] = useState<ResumeLang>("en");
-  const [selectedStage, setSelectedStage] = useState(0);
+  const [lang, setLang] = useState<ResumeLang>(() =>
+    new URLSearchParams(window.location.search).get("lang") === "es" ? "es" : "en"
+  );
+  const [selected, setSelected] = useState(0);
+  const [section, setSection] = useState(readSection);
+  const nav = useRef<HTMLElement>(null);
+  const resume = useMemo(() => buildProfileResume("hybrid", lang, "extended"), [lang]);
+  const t = copy[lang];
+  const stage = resume.experience.length - 1 - selected;
+  const langRef = useRef(lang);
+  langRef.current = lang;
 
-  const resume = useMemo(() => buildProfileResume(DEFAULT_PROFILE, displayLang, "extended"), [displayLang]);
+  useEffect(() => {
+    document.documentElement.lang = lang;
+    const url = new URL(window.location.href);
+    if (lang === "es") url.searchParams.set("lang", lang);
+    else url.searchParams.delete("lang");
+    if (url.href !== window.location.href) window.history.replaceState(null, "", url);
+  }, [lang]);
 
-  const copy = useMemo(() => uiCopy(displayLang), [displayLang]);
-
-  const langRef = useRef(displayLang);
-  langRef.current = displayLang;
+  useEffect(() => {
+    const navigate = () => {
+      setSection(readSection());
+      if (window.matchMedia("(max-width: 860px)").matches) {
+        nav.current?.scrollIntoView();
+      } else {
+        window.scrollTo(0, 0);
+      }
+    };
+    window.addEventListener("hashchange", navigate);
+    return () => window.removeEventListener("hashchange", navigate);
+  }, []);
 
   useEffect(() => {
     void initWebMCP({
-      getActiveProfile: () => DEFAULT_PROFILE,
+      getActiveProfile: () => "hybrid",
       setActiveProfile: () => undefined,
       getActiveLang: () => langRef.current,
-      setActiveLang: setDisplayLang,
-      getSections: (selectedProfile, lang) => getSectionOrder(selectedProfile, lang),
-      getResumeJson: (selectedProfile, lang, length) => buildResumeJson(selectedProfile, lang, length),
-      getResumeMarkdown: (selectedProfile, lang, length) =>
-        buildResumeMarkdown(selectedProfile, lang, length)
+      setActiveLang: setLang,
+      getSections: getSectionOrder,
+      getResumeJson: buildResumeJson,
+      getResumeMarkdown: buildResumeMarkdown
     });
   }, []);
 
-  const journeyExperience = useMemo(() => [...resume.experience].reverse(), [resume.experience]);
-
-  useEffect(() => {
-    setSelectedStage(0);
-  }, [displayLang]);
-
-  const stageMax = Math.max(1, journeyExperience.length);
-  const safeStage = Math.min(selectedStage, stageMax - 1);
-  const stageExp = journeyExperience[safeStage];
-
-  const xpPercent = ((safeStage + 1) / stageMax) * 100;
-  const level = 1 + safeStage * 7;
-
-  const gearSets = gearByStage(displayLang);
-  const gear = gearSets[Math.min(safeStage, gearSets.length - 1)] ?? gearSets[0];
-
   return (
-    <div className="page-shell">
-      <a href="#main-content" className="skip-link">
-        {copy.skipLink}
-      </a>
-
-      <header className="hero card" aria-label={copy.heroAria}>
-        <h1>RPG Cristo Fernando</h1>
-        <p className="headline">{resume.headline}</p>
-
-        <div className="control-row">
-          <nav aria-label={copy.languageSelector} className="toggle lang-toggle">
-            {LANG_ORDER.map((option) => {
-              const active = option === displayLang;
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  className={active ? "toggle-btn active" : "toggle-btn"}
-                  aria-pressed={active}
-                  onClick={() => setDisplayLang(option)}
-                >
-                  {languageShortLabel(option)}
-                </button>
-              );
-            })}
+    <>
+      <a href="#main-content" className="skip-link" onClick={(event) => {
+        event.preventDefault();
+        document.getElementById("main-content")?.focus();
+      }}>{t.skip}</a>
+      <header className="top">
+        <div className="wrap toolbar">
+          <a className="brand" href="#experience">
+            <img alt="" width="38" height="38" src="/sword.svg" />
+            <span>CV <b>Quest</b></span>
+          </a>
+          <nav ref={nav} className="primary-nav" aria-label={t.nav}>
+            {sections.map((entry) => (
+              <a key={entry.id} href={`#${entry.id}`} aria-current={section === entry ? "page" : undefined}>
+                <Icon name={entry.icon} />{entry[lang]}
+              </a>
+            ))}
           </nav>
-        </div>
-
-        <div className="actions-row" aria-label={copy.actionsLabel}>
-          <button type="button" className="print-btn" onClick={() => window.print()}>
-            {copy.printButton}
-          </button>
-        </div>
-      </header>
-
-      <main id="main-content" className="game-layout" aria-live="polite">
-        <section className="card character-panel" aria-labelledby="character-title">
-          <h2 id="character-title">{copy.characterTitle}</h2>
-
-          <div className={`pixel-character tier-${Math.min(safeStage, 3)}`} aria-hidden="true">
-            <span className="pc-shadow" />
-            <span className="pc-sprite" />
-            <span className="pc-aura" />
-          </div>
-
-          <div className="stats-box">
-            <p>
-              <strong>{copy.levelLabel}:</strong> {level}
-            </p>
-
-            <p className="xp-title">
-              <strong>{copy.xpLabel}:</strong> {Math.round(xpPercent)}%
-            </p>
-            <div className="xp-bar" aria-label={`${copy.xpLabel} ${Math.round(xpPercent)}%`}>
-              <span className="xp-fill" style={{ width: `${xpPercent}%` }} />
-            </div>
-
-            <p>
-              <strong>{copy.gearLabel}:</strong>
-            </p>
-            <ul>
-              {gear.map((item) => (
-                <li key={item}>{item}</li>
+          <div className="tools">
+            <div className="languages" role="group" aria-label={t.lang}>
+              {(["en", "es"] as const).map((option) => (
+                <button key={option} type="button" lang={option} aria-pressed={option === lang}
+                  onClick={() => setLang(option)}>{option.toUpperCase()}</button>
               ))}
-            </ul>
+            </div>
+            <button type="button" className="button save" title={t.printHint} aria-label={t.print} onClick={() => window.print()}>
+              <Icon name="download" /><span>{t.print}</span><span className="compact">PDF</span>
+            </button>
           </div>
-        </section>
-
-        <section className="card journey-panel" aria-labelledby="journey-title">
-          <h2 id="journey-title">{copy.timelineTitle}</h2>
-          <p className="panel-hint">{copy.timelineHint}</p>
-
-          <ol className="journey-list">
-            {journeyExperience.map((exp, index) => {
-              const current = index === safeStage;
-              const completed = index < safeStage;
-              const className = current
-                ? "journey-node current"
-                : completed
-                  ? "journey-node completed"
-                  : "journey-node";
-
-              return (
-                <li key={`${exp.company}-${exp.dates}`}>
-                  <button
-                    type="button"
-                    className={className}
-                    aria-pressed={current}
-                    onClick={() => setSelectedStage(index)}
-                  >
-                    <span className="journey-company">{exp.company}</span>
-                    <span className="journey-role">{exp.role}</span>
-                    <span className="journey-dates">{exp.dates}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-
-          {stageExp ? (
-            <article className="quest-log">
-              <h3>{copy.selectedExpLabel}</h3>
-              <p className="quest-title">{stageExp.role} | {stageExp.company}</p>
-              <p className="quest-dates">{stageExp.dates}</p>
-              <ul>
-                {stageExp.bullets.map((bullet) => (
-                  <li key={bullet}>{bullet}</li>
-                ))}
-              </ul>
-            </article>
-          ) : null}
-        </section>
+        </div>
+        <CareerHeader resume={resume} stage={stage} />
+      </header>
+      <main className="wrap" id="main-content" tabIndex={-1}>
+        {section.id === "experience" && <QuestLog resume={resume} selected={selected} onSelect={setSelected} />}
+        {section.id === "skills" && <Skills resume={resume} selected={selected} />}
+        {section.id === "achievements" && <Achievements resume={resume} />}
+        {section.id === "profile" && <Profile resume={resume} />}
       </main>
-
-      <section className="info-grid">
-        <article className="card info-card">
-          <h2>{copy.summaryTitle}</h2>
-          {renderSectionContent("summary", resume, copy, displayLang)}
-        </article>
-
-        <article className="card info-card">
-          <h2>{copy.impactTitle}</h2>
-          {renderSectionContent("impact", resume, copy, displayLang)}
-        </article>
-
-        <article className="card info-card">
-          <h2>{copy.skillsTitle}</h2>
-          {renderSectionContent("skills", resume, copy, displayLang)}
-        </article>
-      </section>
-
-      <section className="print-resume" aria-hidden="true">
-        {resume.sectionOrder.map((section) => (
-          <article key={section.id} className="print-section">
-            <h2>{section.title}</h2>
-
-            {section.id === "experience" ? (
-              <div>
-                {[...resume.experience].reverse().map((role) => (
-                  <div key={`${role.company}-${role.role}`} className="print-role">
-                    <h3>{role.role} | {role.company}</h3>
-                    <p>{role.dates}</p>
-                    <ul>
-                      {role.bullets.map((bullet) => (
-                        <li key={bullet}>{bullet}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              renderSectionContent(section.id, resume, copy, displayLang)
-            )}
-          </article>
-        ))}
-      </section>
-    </div>
+      <footer className="wrap footer">
+        <span>{resume.name}</span>
+        <a href={lang === "es" ? "/comparaciones/?lang=es" : "/comparaciones/"}><Icon name="book" />{t.guides}<Icon name="external" /></a>
+      </footer>
+      <PrintResume resume={resume} />
+    </>
   );
 }

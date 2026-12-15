@@ -1,5 +1,7 @@
 import { candidateData, profileConfigs } from "./resume.data";
+import { spanishData } from "./resume.es";
 import type {
+  CandidateData,
   ExperienceEntry,
   ProfileKey,
   ProfileResume,
@@ -14,10 +16,10 @@ function pickOrderedItems<T>(items: T[], order: number[]): T[] {
   return order.map((index) => items[index]).filter((item) => item !== undefined);
 }
 
-function buildExperience(profile: ProfileKey, length: ResumeLength): ExperienceEntry[] {
+function buildExperience(data: CandidateData, profile: ProfileKey, length: ResumeLength): ExperienceEntry[] {
   const orderByRole = profileConfigs[profile].experienceBulletOrder;
 
-  return candidateData.experience.map((role, roleIndex) => {
+  return data.experience.map((role, roleIndex) => {
     const orderedBullets = pickOrderedItems(role.bullets, orderByRole[roleIndex]);
     const bullets =
       length === "one_page"
@@ -31,8 +33,8 @@ function buildExperience(profile: ProfileKey, length: ResumeLength): ExperienceE
   });
 }
 
-function buildCompetencies(profile: ProfileKey): string[] {
-  return pickOrderedItems(candidateData.core_competencies, profileConfigs[profile].competencyOrder);
+function buildCompetencies(data: CandidateData, profile: ProfileKey): string[] {
+  return pickOrderedItems(data.core_competencies, profileConfigs[profile].competencyOrder);
 }
 
 export function getSectionOrder(profile: ProfileKey, lang: ResumeLang): SectionMeta[] {
@@ -45,22 +47,23 @@ export function buildProfileResume(
   length: ResumeLength
 ): ProfileResume {
   const config = profileConfigs[profile];
+  const data = lang === "es" ? spanishData : candidateData;
 
   return {
     profile,
     lang,
     length,
-    name: candidateData.name,
+    name: data.name,
     headline: config.headline[lang],
-    contact: candidateData.contact,
+    contact: data.contact,
     summary: config.summary[lang],
-    impact: candidateData.impact_metrics,
+    impact: data.impact_metrics,
     focusTitle: config.focusTitle[lang],
     focusBullets: config.focusBullets[lang],
-    competencies: buildCompetencies(profile),
-    experience: buildExperience(profile, length),
-    certifications: candidateData.certifications,
-    languages: candidateData.languages,
+    competencies: buildCompetencies(data, profile),
+    experience: buildExperience(data, profile, length),
+    certifications: data.certifications,
+    languages: data.languages,
     sectionOrder: getSectionOrder(profile, lang)
   };
 }
