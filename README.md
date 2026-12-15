@@ -6,7 +6,7 @@ CV interactivo en React, Vite y TypeScript. El sitio funciona con los recursos d
 
 - **Experiencia** abre el puesto más reciente. Al elegir otra empresa cambian el personaje, el nivel, la barra de XP y las habilidades de esa etapa.
 - **Habilidades** muestra las competencias acumuladas y separa las de las etapas posteriores. **Logros** reúne las certificaciones y los resultados. **Perfil** incluye el resumen, los estudios, la docencia, los idiomas y la disponibilidad.
-- El idioma predeterminado es inglés. El enlace `/?lang=es` abre la versión española. Las secciones admiten enlaces directos como `/?lang=es#skills`.
+- El CV abre en inglés en `/` y en español en `/es/`. Las secciones admiten enlaces como `/es/#skills`. Los enlaces antiguos con `?lang=es` siguen funcionando.
 - **Descargar PDF** guarda el CV de una página en el idioma seleccionado desde cualquier sección. La impresión del navegador conserva la versión ampliada en A4.
 - Los PDF de `public/Cristo-Abadia-CV-{EN,ES}.pdf` son archivos estáticos. Al cambiar la experiencia, las certificaciones o el contacto, actualiza ambos documentos junto con los datos del CV.
 - Las guías de AWS y Azure están en `/comparaciones/`. En pantallas pequeñas, se eligen con un desplegable y las tablas se desplazan horizontalmente.
@@ -34,6 +34,12 @@ Abrir en navegador:
 npm run build
 npm run preview
 ```
+
+## Páginas públicas
+
+`npm run build` ejecuta `prerender.mjs` después de Vite. El directorio `dist/` incluye el CV completo en los dos idiomas, los enlaces canónicos y alternativos, los datos de perfil en JSON-LD, `robots.txt` y `sitemap.xml`. Las páginas se pueden leer sin JavaScript. Al cargar React se activa el modo interactivo.
+
+El dominio principal es `https://senior-devops.com`. Los metadatos se definen en `src/seo.ts`. Las redirecciones de enlaces antiguos están en `nginx.conf`.
 
 ## Ejecucion con Docker
 ```bash
