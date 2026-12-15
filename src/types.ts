@@ -26,22 +26,22 @@ export interface CandidateData {
   core_competencies: string[];
   experience: ExperienceEntry[];
   certifications: string[];
+  education: string;
+  teaching: string;
   languages: string[];
 }
 
 export interface SectionMeta {
-  id: "summary" | "impact" | "focus" | "experience" | "skills" | "certs" | "contact";
+  id: "summary" | "impact" | "focus" | "experience" | "skills" | "education" | "certs" | "contact";
   title: string;
 }
 
 export interface ProfileConfig {
-  headline: Record<ResumeLang, string>;
   summary: Record<ResumeLang, string[]>;
   focusTitle: Record<ResumeLang, string>;
   focusBullets: Record<ResumeLang, string[]>;
   sectionOrder: Record<ResumeLang, SectionMeta[]>;
   competencyOrder: number[];
-  experienceBulletOrder: number[][];
 }
 
 export interface ProfileResume {
@@ -58,6 +58,8 @@ export interface ProfileResume {
   competencies: string[];
   experience: ExperienceEntry[];
   certifications: string[];
+  education: string;
+  teaching: string;
   languages: string[];
   sectionOrder: SectionMeta[];
 }

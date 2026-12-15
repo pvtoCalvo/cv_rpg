@@ -5,9 +5,10 @@ CV interactivo en React, Vite y TypeScript. El sitio funciona con los recursos d
 ## Recorrido
 
 - **Experiencia** abre el puesto más reciente. Al elegir otra empresa cambian el personaje, el nivel, la barra de XP y las habilidades de esa etapa.
-- **Habilidades** muestra las competencias acumuladas y separa las de las etapas posteriores. **Logros** reúne las certificaciones y los resultados. **Perfil** incluye el resumen, los idiomas y los datos de contacto.
+- **Habilidades** muestra las competencias acumuladas y separa las de las etapas posteriores. **Logros** reúne las certificaciones y los resultados. **Perfil** incluye el resumen, los estudios, la docencia, los idiomas y la disponibilidad.
 - El idioma predeterminado es inglés. El enlace `/?lang=es` abre la versión española. Las secciones admiten enlaces directos como `/?lang=es#skills`.
-- **Guardar PDF** abre el diálogo de impresión con el CV completo en el idioma seleccionado. También funciona desde cualquier sección. Usa A4 y desactiva los encabezados y pies del navegador para obtener dos páginas.
+- **Descargar PDF** guarda el CV de una página en el idioma seleccionado desde cualquier sección. La impresión del navegador conserva la versión ampliada en A4.
+- Los PDF de `public/Cristo-Abadia-CV-{EN,ES}.pdf` son archivos estáticos. Al cambiar la experiencia, las certificaciones o el contacto, actualiza ambos documentos junto con los datos del CV.
 - Las guías de AWS y Azure están en `/comparaciones/`. En pantallas pequeñas, se eligen con un desplegable y las tablas se desplazan horizontalmente.
 - La interfaz respeta la preferencia del sistema para reducir el movimiento.
 

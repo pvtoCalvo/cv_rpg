@@ -81,7 +81,8 @@
   isolation: isolate;
   display: grid;
   align-items: center;
-  height: clamp(334px, 25.8vw, 470px);
+  min-height: clamp(334px, 25.8vw, 470px);
+  padding-block: 20px;
   border-top: 2px solid #383155;
   border-bottom: 3px solid #574578;
   background: #110d2a;
@@ -97,7 +98,7 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(90deg, #0d0b2666, #100e2d38 38%, transparent 58%);
+  background: linear-gradient(90deg, #0d0b26ad, #100e2d75 38%, transparent 61%);
 }
 .sky i, .avatar::after, .avatar::before {
   position: absolute;
@@ -141,8 +142,8 @@
 }
 .xp { color: #93f6cd; font-size: 1.25rem; }
 .hero h1 {
-  margin: 15px 0 5px -2px;
-  font-size: clamp(4.625rem, 6.7vw, 7rem);
+  margin: 13px 0 6px -2px;
+  font-size: clamp(3.125rem, 4.65vw, 5rem);
   line-height: .9;
   text-shadow: 0 4px #654478, 0 7px #100b26;
 }
@@ -152,8 +153,19 @@
   font-weight: 500;
   text-shadow: 1px 2px 1px #120e2a;
 }
-.headline span { color: var(--gold); margin-inline: .12em; }
-.contacts { margin-top: 25px; gap: 14px; }
+.credentials {
+  display: grid;
+  gap: 4px;
+  margin-top: 10px;
+  font-size: clamp(.875rem, 1.1vw, 1.0625rem);
+  font-weight: 600;
+  color: #fff9e6;
+  line-height: 1.35;
+  text-shadow: 0 2px 3px #100e24, 0 0 6px #100e24;
+}
+.credentials li { display: flex; align-items: center; gap: 9px; }
+.credentials .icon { color: var(--gold); filter: drop-shadow(0 2px #8f4e2c); }
+.contacts { margin-top: 18px; gap: 14px; }
 .contacts .icon-mail { color: var(--gold); }
 .contacts .icon-external { width: 14px; height: 14px; color: var(--lavender); margin-left: -5px; }
 
@@ -310,8 +322,18 @@
 .skill-grid .tags li { font-size: .9375rem; }
 .skill-grid h3 { display: flex; gap: 16px; align-items: center; color: var(--gold); }
 .skill-grid .location { width: 48px; height: 48px; }
+.additional-skills { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-bottom: 20px; }
+.additional-skills .tags { margin-top: 0; }
 .badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
 .badges li { display: grid; justify-items: center; gap: 8px; padding: 16px; font: 1.5rem/1 var(--display); }
+.badges li:nth-child(-n+2) {
+  grid-column: 1 / -1;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  font: 600 1rem/1.35 "Space Grotesk Variable", sans-serif;
+}
+.badges li:nth-child(-n+2) .icon { font-size: 1.5rem; }
 .badges .icon { color: var(--gold); filter: drop-shadow(0 3px #af592b); }
 .profile { overflow-wrap: anywhere; }
 .profile p, .profile dt { color: var(--lavender); }
@@ -350,10 +372,10 @@
   .primary-nav .icon { width: 16px; height: 16px; }
   .save span { display: none; }
   .save .compact { display: inline; }
-  .hero { height: 31vw; min-height: 263px; }
-  .hero h1 { font-size: 7.3vw; }
+  .hero { min-height: 290px; }
+  .hero h1 { font-size: 4.9vw; }
   .headline { font-size: 1.0625rem; }
-  .contacts { margin-top: 20px; }
+  .contacts { margin-top: 14px; }
   .contacts .button { padding-inline: 14px; height: 40px; }
   .sky::after { background: linear-gradient(90deg, #0e0b3055, #0f0b2b66 39%, transparent 59%); }
   .hud { gap: 10px; }
@@ -390,7 +412,7 @@
     gap: 0;
   }
   .primary-nav a { padding-inline: 8px; }
-  .hero h1 { font-size: 7.5vw; }
+  .credentials { font-size: .8125rem; }
   .hud { gap: 8px; font-size: 1.18rem; }
   .level { min-width: 40px; }
   .meter { width: 106px; }
@@ -453,8 +475,10 @@
   .hearts { gap: 3px; }
   .hearts svg { width: 21px; height: 21px; }
   .meter { width: clamp(88px, 26vw, 150px); height: 12px; }
-  .hero h1 { font-size: clamp(3rem, 14.5vw, 5rem); margin: 12px 0 7px; }
+  .hero h1 { font-size: 8.4vw; margin: 12px 0 7px; }
   .headline { font-size: clamp(.85rem, 3.85vw, 1.05rem); }
+  .credentials { font-size: clamp(.75rem, 3.2vw, .9rem); }
+  .credentials li { justify-content: center; gap: 6px; }
   .contacts { margin-top: 16px; gap: 12px; }
   .contacts .button { padding-inline: 15px; gap: 8px; height: 42px; }
   .primary-nav { border-top: 2px solid #353158; height: 64px; }
@@ -500,7 +524,7 @@
   .languages button { padding: 12px 5px; }
   .save { padding-inline: 9px; }
   .hud { gap: 6px; }
-  .hero h1 { font-size: 14vw; }
+  .credentials { font-size: .7rem; }
   .primary-nav a { font-size: 1rem; padding-inline: 2px; }
   .contacts .button { padding-inline: 12px; }
   .quest-meta { letter-spacing: 0; }

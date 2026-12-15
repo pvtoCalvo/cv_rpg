@@ -7,6 +7,7 @@ export function PrintResume({ resume }: { resume: ProfileResume }) {
     summary: resume.summary,
     impact: resume.impact,
     focus: resume.focusBullets,
+    education: [resume.education, resume.teaching],
     skills: resume.competencies
   };
 
@@ -14,6 +15,7 @@ export function PrintResume({ resume }: { resume: ProfileResume }) {
     <div className="print-resume">
       <h1>{resume.name}</h1>
       <p className="print-role">{resume.headline}</p>
+      {resume.certifications.slice(0, 2).map((cert) => <p key={cert}><strong>{cert}</strong></p>)}
       <p>
         <a href={`mailto:${resume.contact.email}`}>{resume.contact.email}</a>
         {" · "}<a href={`https://${resume.contact.linkedin}`}>{resume.contact.linkedin}</a>
@@ -30,12 +32,12 @@ export function PrintResume({ resume }: { resume: ProfileResume }) {
               </article>
             ))
           ) : id === "certs" ? (
-            <p>{resume.certifications.join(", ")} · {resume.languages.join(", ")}</p>
+            <p>{resume.certifications.slice(2).join(", ")} · {resume.languages.join(", ")}</p>
           ) : id === "contact" ? (
             <p>
               {resume.contact.email} · {resume.contact.linkedin}<br />
               {es ? "Permiso de trabajo" : "Work authorization"} — {resume.contact.work_authorization} <br />
-              {es ? "Preferencias" : "Work preferences"} — {resume.contact.work_preferences}
+              {es ? "Ubicación y disponibilidad" : "Location and availability"} — {resume.contact.work_preferences}
             </p>
           ) : (
             <ul>{lists[id].map((line) => <li key={line}>{line}</li>)}</ul>

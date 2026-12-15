@@ -16,21 +16,11 @@ function pickOrderedItems<T>(items: T[], order: number[]): T[] {
   return order.map((index) => items[index]).filter((item) => item !== undefined);
 }
 
-function buildExperience(data: CandidateData, profile: ProfileKey, length: ResumeLength): ExperienceEntry[] {
-  const orderByRole = profileConfigs[profile].experienceBulletOrder;
-
-  return data.experience.map((role, roleIndex) => {
-    const orderedBullets = pickOrderedItems(role.bullets, orderByRole[roleIndex]);
-    const bullets =
-      length === "one_page"
-        ? orderedBullets.slice(0, ONE_PAGE_BULLETS_PER_ROLE)
-        : orderedBullets;
-
-    return {
-      ...role,
-      bullets
-    };
-  });
+function buildExperience(data: CandidateData, length: ResumeLength): ExperienceEntry[] {
+  return data.experience.map((role) => ({
+    ...role,
+    bullets: length === "one_page" ? role.bullets.slice(0, ONE_PAGE_BULLETS_PER_ROLE) : role.bullets
+  }));
 }
 
 function buildCompetencies(data: CandidateData, profile: ProfileKey): string[] {
@@ -54,49 +44,26 @@ export function buildProfileResume(
     lang,
     length,
     name: data.name,
-    headline: config.headline[lang],
+    headline: data.headline_base,
     contact: data.contact,
     summary: config.summary[lang],
     impact: data.impact_metrics,
     focusTitle: config.focusTitle[lang],
     focusBullets: config.focusBullets[lang],
     competencies: buildCompetencies(data, profile),
-    experience: buildExperience(data, profile, length),
+    experience: buildExperience(data, length),
     certifications: data.certifications,
+    education: data.education,
+    teaching: data.teaching,
     languages: data.languages,
     sectionOrder: getSectionOrder(profile, lang)
   };
 }
 
-function sectionTitle(
-  sectionId: SectionMeta["id"],
-  lang: ResumeLang,
-  dynamicFocusTitle: string
-): string {
-  if (sectionId === "focus") {
-    return dynamicFocusTitle;
-  }
-
-  const titlesEs: Record<Exclude<SectionMeta["id"], "focus">, string> = {
-    summary: "Resumen",
-    impact: "Impacto",
-    experience: "Experiencia",
-    skills: "Competencias clave",
-    certs: "Certificaciones e Idiomas",
-    contact: "Contacto"
-  };
-
-  const titlesEn: Record<Exclude<SectionMeta["id"], "focus">, string> = {
-    summary: "Summary",
-    impact: "Impact",
-    experience: "Experience",
-    skills: "Core Competencies",
-    certs: "Certifications and Languages",
-    contact: "Contact"
-  };
-
-  return lang === "es" ? titlesEs[sectionId] : titlesEn[sectionId];
-}
+export const pdfPaths = {
+  en: "/Cristo-Abadia-CV-EN.pdf",
+  es: "/Cristo-Abadia-CV-ES.pdf"
+};
 
 export function buildResumeMarkdown(
   profile: ProfileKey,
@@ -108,6 +75,8 @@ export function buildResumeMarkdown(
 
   lines.push(`# ${resume.name}`);
   lines.push(`**${resume.headline}**`);
+  lines.push("");
+  resume.certifications.slice(0, 2).forEach((cert) => lines.push(`- ${cert}`));
   lines.push("");
 
   const contactLabel = lang === "es" ? "Permiso de trabajo" : "Work authorization";
@@ -126,7 +95,7 @@ export function buildResumeMarkdown(
   lines.push("");
 
   resume.sectionOrder.forEach((section) => {
-    lines.push(`## ${sectionTitle(section.id, lang, resume.focusTitle)}`);
+    lines.push(`## ${section.title}`);
 
     if (section.id === "summary") {
       resume.summary.forEach((item) => lines.push(`- ${item}`));
@@ -152,10 +121,14 @@ export function buildResumeMarkdown(
       resume.competencies.forEach((skill) => lines.push(`- ${skill}`));
     }
 
+    if (section.id === "education") {
+      lines.push(`- ${resume.education}`, `- ${resume.teaching}`);
+    }
+
     if (section.id === "certs") {
       const certLabel = lang === "es" ? "Certificaciones" : "Certifications";
       const langLabel = lang === "es" ? "Idiomas" : "Languages";
-      lines.push(`- ${certLabel}: ${resume.certifications.join(", ")}`);
+      lines.push(`- ${certLabel}: ${resume.certifications.slice(2).join(", ")}`);
       lines.push(`- ${langLabel}: ${resume.languages.join(", ")}`);
     }
 
