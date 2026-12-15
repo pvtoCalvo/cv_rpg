@@ -1,0 +1,15 @@
+{
+  "e5": {
+    "file": "multilingual-e5-small-ed8afe88.gguf",
+    "bytes": 131624992,
+    "original": "0a34067a40f25d3149b36885faa62bee0e5284d0f9edc102acfc00e115d953e8",
+    "sha256": "ed8afe88f5a55c4fce11b79a62feb4f2035c287fe65d42b94d660b68c152ad42",
+    "url": "https://huggingface.co/cstr/multilingual-e5-small-GGUF/resolve/178420da727e544c2689e89b6648b205ad176eda/multilingual-e5-small-q8_0.gguf"
+  },
+  "qwen": {
+    "file": "qwen3-0.6b-ac2d9771.gguf",
+    "bytes": 396705472,
+    "sha256": "ac2d97712095a558e31573f62f466a3f9d93990898b0ec79d7c974c1780d524a",
+    "url": "https://huggingface.co/unsloth/Qwen3-0.6B-GGUF/resolve/50968a4468ef4233ed78cd7c3de230dd1d61a56b/Qwen3-0.6B-Q4_K_M.gguf"
+  }
+}
