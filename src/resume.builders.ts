@@ -19,7 +19,9 @@ function pickOrderedItems<T>(items: T[], order: number[]): T[] {
 function buildExperience(data: CandidateData, length: ResumeLength): ExperienceEntry[] {
   return data.experience.map((role) => ({
     ...role,
-    bullets: length === "one_page" ? role.bullets.slice(0, ONE_PAGE_BULLETS_PER_ROLE) : role.bullets
+    bullets: length === "one_page"
+      ? role.bullets.slice(0, role.highlights ? 2 : ONE_PAGE_BULLETS_PER_ROLE)
+      : role.bullets
   }));
 }
 
@@ -113,6 +115,11 @@ export function buildResumeMarkdown(
       resume.experience.forEach((role) => {
         lines.push(`### ${role.role} | ${role.company}`);
         lines.push(`- ${role.dates}`);
+        if (role.highlights) {
+          lines.push("", `**${role.highlights.title}**`);
+          role.highlights.bullets.forEach((bullet) => lines.push(`- ${bullet}`));
+          lines.push("", `**${lang === "es" ? "Plataforma y fiabilidad" : "Platform and reliability"}**`);
+        }
         role.bullets.forEach((bullet) => lines.push(`- ${bullet}`));
       });
     }

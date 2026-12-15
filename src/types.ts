@@ -14,6 +14,7 @@ export interface ExperienceEntry {
   company: string;
   role: string;
   dates: string;
+  highlights?: { title: string; bullets: string[] };
   bullets: string[];
 }
 

@@ -13,7 +13,7 @@ export const candidateData: CandidateData = {
   },
   summary_facts: [
     "10+ years owning production reliability, delivery standards, and operational excellence",
-    "Cloud and Kubernetes environments",
+    "Generative AI integrations with Claude and OpenAI, GPU inference on Kubernetes and MLOps",
     "Platform foundations and guardrails (Infrastructure as Code, CI/CD, release safety)",
     "Observability, incident management, postmortem-led hardening",
     "Hands-on leader setting technical direction and removing blockers"
@@ -44,14 +44,24 @@ export const candidateData: CandidateData = {
     "Python & Bash",
     "PHP & Laravel",
     "Containers (Docker, Helm)",
-    "AI, MLOps & GenAI",
-    "Technical leadership"
+    "Generative AI (GenAI, Claude, OpenAI API)",
+    "Technical leadership",
+    "LLM inference on Kubernetes with GPUs",
+    "MLOps and model monitoring"
   ],
   experience: [
     {
       company: "KRAM.PRO / Freelance",
       role: headline,
       dates: "Nov 2022 - Present",
+      highlights: {
+        title: "Generative AI and MLOps",
+        bullets: [
+          "Integrated Claude and the OpenAI API into applications to add generative AI features.",
+          "Deployed large language models (LLMs) on Kubernetes with GPUs for inference.",
+          "Monitored model performance after deployment as part of the MLOps workflow."
+        ]
+      },
       bullets: [
         "Design and operate multi-zone Kubernetes platforms, including networking, storage and load balancing.",
         "Cut time to root cause by 35% with diagnostics for Linux hosts and Kubernetes nodes.",
@@ -118,14 +128,14 @@ export const profileConfigs: Record<ProfileKey, ProfileConfig> = {
     summary: {
       es: [
         "10+ años liderando fiabilidad en producción, estándares de entrega y excelencia operativa.",
-        "Experiencia en entornos Cloud y Kubernetes con foco en estabilidad, observabilidad y operaciones.",
+        "En KRAM.PRO despliego LLM con GPU en Kubernetes y monitorizo su rendimiento como parte del proceso de MLOps.",
         "Disponibilidad para guardias on-call y operación continua en producción.",
         "Impulsa SLOs, higiene de alertas y gestión de incidentes con postmortems orientados a hardening.",
         "Liderazgo hands-on de alcance técnico transversal, definiendo dirección y removiendo bloqueos de ejecución."
       ],
       en: [
         "10+ years improving production reliability, delivery standards, and operational excellence.",
-        "Deep background in cloud and Kubernetes environments with a reliability-first mindset.",
+        "At KRAM.PRO, I deploy LLMs on GPU-backed Kubernetes clusters and monitor model performance as part of MLOps.",
         "Available for on-call rotations and continuous production support.",
         "Drives SLOs, alert hygiene, incident management, and postmortem-driven hardening.",
         "Hands-on technical leader with cross-functional ownership who sets direction and removes delivery blockers."
@@ -171,20 +181,20 @@ export const profileConfigs: Record<ProfileKey, ProfileConfig> = {
         { id: "contact", title: "Contact" }
       ]
     },
-    competencyOrder: [1, 0, 2, 17, 18, 19, 6, 8, 7, 9, 10, 3, 4, 12, 11, 13, 14, 15, 16, 5]
+    competencyOrder: [1, 0, 2, 17, 18, 20, 21, 19, 6, 8, 7, 9, 10, 3, 4, 12, 11, 13, 14, 15, 16, 5]
   },
   devops: {
     summary: {
       es: [
         "10+ años elevando estándares de entrega, fiabilidad y excelencia operativa en producción.",
-        "Construye foundations y guardrails de plataforma con IaC, CI/CD y release safety.",
+        "En KRAM.PRO integro Claude y la API de OpenAI en aplicaciones y despliego LLM en Kubernetes con GPU.",
         "Disponibilidad para guardias on-call con foco en estabilidad operativa.",
         "Opera entornos Cloud y Kubernetes con automatización y procesos repetibles de day-2.",
         "Liderazgo hands-on de alcance transversal para coordinar equipos y eliminar bloqueos técnicos críticos."
       ],
       en: [
         "10+ years raising delivery standards, reliability, and operational excellence in production.",
-        "Builds platform guardrails across IaC, CI/CD, and release safety controls.",
+        "At KRAM.PRO, I integrate Claude and the OpenAI API into applications and deploy LLMs on Kubernetes with GPUs.",
         "Available for on-call rotations with a reliability-first operating mindset.",
         "Runs cloud and Kubernetes platforms with day-2 automation and repeatable workflows.",
         "Hands-on cross-functional lead aligning teams and removing critical technical blockers."
@@ -230,19 +240,19 @@ export const profileConfigs: Record<ProfileKey, ProfileConfig> = {
         { id: "contact", title: "Contact" }
       ]
     },
-    competencyOrder: [5, 4, 2, 17, 18, 19, 14, 15, 16, 0, 3, 11, 6, 7, 8, 9, 12, 10, 13, 1]
+    competencyOrder: [5, 4, 2, 17, 18, 20, 21, 19, 14, 15, 16, 0, 3, 11, 6, 7, 8, 9, 12, 10, 13, 1]
   },
   hybrid: {
     summary: {
       es: [
-        "Llevo más de 10 años trabajando en infraestructura de producción, desde redes de telecomunicaciones hasta plataformas en AWS y Kubernetes.",
-        "En BB Phone Levante dirigí a 10 arquitectos e ingenieros y en Comunistone migré servicios a Amazon EKS multi-AZ.",
-        "Combino la ingeniería de plataformas con la automatización de despliegues y la respuesta a incidentes."
+        "Llevo más de 10 años operando infraestructura de producción. En KRAM.PRO combino la ingeniería de plataformas en AWS y Kubernetes con la IA generativa y MLOps.",
+        "Integro Claude y la API de OpenAI en aplicaciones, despliego modelos de lenguaje (LLM) con GPU y monitorizo su rendimiento.",
+        "En BB Phone Levante dirigí a 10 arquitectos e ingenieros y en Comunistone migré servicios a Amazon EKS multi-AZ."
       ],
       en: [
-        "I have spent over 10 years running production infrastructure, from telecom networks to cloud platforms on AWS and Kubernetes.",
-        "I led a team of 10 architects and engineers at BB Phone Levante and migrated services to multi-AZ Amazon EKS at Comunistone.",
-        "My work combines platform engineering, deployment automation and incident response."
+        "I have over 10 years of experience running production infrastructure. At KRAM.PRO, I combine AWS and Kubernetes platform engineering with generative AI and MLOps.",
+        "I integrate Claude and the OpenAI API into applications, deploy large language models (LLMs) on GPUs and monitor model performance.",
+        "I led a team of 10 architects and engineers at BB Phone Levante and migrated services to multi-AZ Amazon EKS at Comunistone."
       ]
     },
     focusTitle: {
@@ -283,6 +293,6 @@ export const profileConfigs: Record<ProfileKey, ProfileConfig> = {
         { id: "contact", title: "Contact" }
       ]
     },
-    competencyOrder: [0, 1, 3, 2, 17, 18, 4, 5, 15, 19, 6, 7, 8, 9, 11, 10, 12, 13, 14, 16]
+    competencyOrder: [0, 1, 3, 2, 17, 18, 4, 5, 15, 19, 6, 7, 8, 9, 11, 10, 12, 13, 14, 16, 20, 21]
   }
 };

@@ -19,8 +19,10 @@ export function PrintResume({ resume }: { resume: ProfileResume }) {
       <p>
         <a href={`mailto:${resume.contact.email}`}>{resume.contact.email}</a>
         {" · "}<a href={`https://${resume.contact.linkedin}`}>{resume.contact.linkedin}</a>
+        {" · "}{resume.contact.work_authorization}
       </p>
-      {resume.sectionOrder.map(({ id, title }) => (
+      <p>{resume.contact.work_preferences}</p>
+      {resume.sectionOrder.map(({ id, title }) => id === "contact" ? null : (
         <section key={id} className={`print-${id}`}>
           <h2>{title}</h2>
           {id === "experience" ? (
@@ -28,17 +30,18 @@ export function PrintResume({ resume }: { resume: ProfileResume }) {
               <article key={job.company}>
                 <h3>{job.role} · {job.company}</h3>
                 <p>{job.dates}</p>
+                {job.highlights && (
+                  <>
+                    <strong>{job.highlights.title}</strong>
+                    <ul>{job.highlights.bullets.map((line) => <li key={line}>{line}</li>)}</ul>
+                    <strong>{es ? "Plataforma y fiabilidad" : "Platform and reliability"}</strong>
+                  </>
+                )}
                 <ul>{job.bullets.map((line) => <li key={line}>{line}</li>)}</ul>
               </article>
             ))
           ) : id === "certs" ? (
             <p>{resume.certifications.slice(2).join(", ")} · {resume.languages.join(", ")}</p>
-          ) : id === "contact" ? (
-            <p>
-              {resume.contact.email} · {resume.contact.linkedin}<br />
-              {es ? "Permiso de trabajo" : "Work authorization"} — {resume.contact.work_authorization} <br />
-              {es ? "Ubicación y disponibilidad" : "Location and availability"} — {resume.contact.work_preferences}
-            </p>
           ) : (
             <ul>{lists[id].map((line) => <li key={line}>{line}</li>)}</ul>
           )}

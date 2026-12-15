@@ -1,4 +1,8 @@
 const icons = {
+  chip: <>
+    <path d="M4 0h2v3H4zm3 0h2v3H7zm3 0h2v3h-2zM4 13h2v3H4zm3 0h2v3H7zm3 0h2v3h-2zM0 4h3v2H0zm0 3h3v2H0zm0 3h3v2H0zM13 4h3v2h-3zm0 3h3v2h-3zm0 3h3v2h-3z" />
+    <path fillRule="evenodd" d="M2 2h12v12H2zm2 2v8h8V4zM6 6h4v4H6z" />
+  </>,
   map: <path fillRule="evenodd" d="M1 3h2V2h2V1h2v1h2v1h2V2h2V1h2v12h-2v1h-2v1H9v-1H7v-1H5v1H3v1H1zm2 1v8h2V4zm4 0v7h2v1h1V5H9V4zm5 1v7h1V5z" />,
   flask: <path fillRule="evenodd" d="M5 1h6v2h-1v3h1v2h2v2h1v4h-2v1H4v-1H2v-4h1V8h2V6h1V3H5zm2 2v4H6v2h4V7H9V3zm-2 8v2h2v-2z" />,
   trophy: <path fillRule="evenodd" d="M4 1h8v2h4v4h-1v1h-1v1h-3v1H9v3h3v2H4v-2h3v-3H5V9H2V8H1V7H0V3h4zm0 4H2v2h2zm8 0v2h2V5zM6 3v3h1V3z" />,

@@ -45,11 +45,11 @@
 }
 .tools { gap: clamp(16px, 2vw, 32px); }
 .languages { font: 600 .9375rem/1 var(--pixel); }
-.languages button { padding: 10px 8px; color: var(--lavender); }
-.languages button[aria-pressed=true] { color: var(--gold); }
-.languages button:hover { color: white; }
+.languages a { padding: 10px 8px; color: var(--lavender); }
+.languages a[aria-current=page] { color: var(--gold); }
+.languages a:hover { color: white; }
 .languages::after { content: ""; height: 13px; width: 2px; background: var(--line); }
-.languages button:last-child { order: 1; }
+.languages a:last-child { order: 1; }
 .button {
   --frame: #77739e;
   --fill: #1c1c3b;
@@ -153,6 +153,16 @@
   font-weight: 500;
   text-shadow: 1px 2px 1px #120e2a;
 }
+.specialty {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 4px;
+  font: 400 clamp(1.25rem, 1.65vw, 1.75rem)/1.1 var(--display);
+  color: #87ffd1;
+  text-shadow: 1px 2px 2px #100e24, 0 0 6px #100e24;
+}
+.specialty .icon { width: .84em; height: .84em; filter: drop-shadow(0 2px #122741); }
 .credentials {
   display: grid;
   gap: 4px;
@@ -168,6 +178,11 @@
 .contacts { margin-top: 18px; gap: 14px; }
 .contacts .icon-mail { color: var(--gold); }
 .contacts .icon-external { width: 14px; height: 14px; color: var(--lavender); margin-left: -5px; }
+
+/* All sections remain usable in the static, no-JavaScript version. */
+.career-history { display: grid; gap: 18px; min-width: 0; }
+#main-content > div + div { margin-top: 40px; }
+#main-content [id] { scroll-margin-top: 20px; }
 
 /* Career and quest details */
 #main-content { padding-block: 36px 48px; outline: none; }
@@ -293,6 +308,19 @@
   background: var(--gold);
   transform: rotate(45deg);
 }
+.highlights h2, .highlights h3 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  color: var(--mint);
+}
+.highlights .icon { width: .78em; height: .78em; }
+.highlights small { color: var(--lavender); font: 600 .85rem/1.2 var(--pixel); }
+.highlights .bullets, .platform-title + .bullets { margin-top: 12px; gap: 10px; }
+.highlights .bullets li::before { background: var(--mint); }
+.quest-detail .highlights { margin-top: 20px; }
+.highlights + h2, .platform-title { border-top: 2px solid #3c3b60; margin-top: 22px; padding-top: 20px; }
 .rewards { margin-top: 24px; padding-top: 20px; border-top: 2px solid #3c3b60; }
 .rewards-heading { justify-content: space-between; gap: 10px; }
 .rewards-heading h3 { gap: 9px; font-size: 1.65rem; }
@@ -322,7 +350,7 @@
 .skill-grid .tags li { font-size: .9375rem; }
 .skill-grid h3 { display: flex; gap: 16px; align-items: center; color: var(--gold); }
 .skill-grid .location { width: 48px; height: 48px; }
-.additional-skills { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-bottom: 20px; }
+.additional-skills { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 26px; margin-block: 16px 20px; }
 .additional-skills .tags { margin-top: 0; }
 .badges { display: grid; grid-template-columns: repeat(2, 1fr); gap: 13px; }
 .badges li { display: grid; justify-items: center; gap: 8px; padding: 16px; font: 1.5rem/1 var(--display); }
@@ -428,6 +456,7 @@
 @media (max-width: 760px) {
   #main-content { padding-block: 24px 32px; }
   .journey, .skill-grid .panel { grid-template-columns: minmax(0, 1fr); }
+  .achievements > .panel { grid-row: 1; }
   .section-title { margin-bottom: 15px; }
   .quest-log { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
   .quest-button {
@@ -458,7 +487,7 @@
 }
 @media (max-width: 670px) {
   .brand { margin-block: 16px; }
-  .languages button { padding: 12px 7px; }
+  .languages a { padding: 12px 7px; }
   .save { height: 36px; gap: 7px; padding-inline: 12px; font-size: 1.25rem; }
   .hero {
     height: auto;
@@ -470,7 +499,10 @@
   .sky i:nth-child(-n+4) { display: none; }
   .sky { top: 0; height: min(59vw, 324px); background-position: right 47%; }
   .sky::after { background: linear-gradient(transparent 62%, #100e2ab8 84%, #100e2a 100%); }
-  .hud, .contacts { justify-content: center; }
+  .hud, .contacts, .specialty { justify-content: center; }
+  .specialty { gap: 6px; font-size: clamp(.98rem, 4.7vw, 1.35rem); }
+  .highlights h2, .highlights h3 { font-size: 1.6rem; gap: 6px 9px; }
+  .highlights small { flex-basis: 100%; }
   .hud { gap: 10px; font-size: 1.25rem; }
   .hearts { gap: 3px; }
   .hearts svg { width: 21px; height: 21px; }
@@ -521,7 +553,7 @@
 @media (max-width: 359px) {
   .brand img { width: 26px; height: 26px; }
   .brand { font-size: 1.6rem; }
-  .languages button { padding: 12px 5px; }
+  .languages a { padding: 12px 5px; }
   .save { padding-inline: 9px; }
   .hud { gap: 6px; }
   .credentials { font-size: .7rem; }

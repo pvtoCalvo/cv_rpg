@@ -2,7 +2,7 @@
 
 @media print {
   @page { margin: 14mm 16mm; size: A4; }
-  body #root > :not(.print-resume) { display: none; }
+  body #root:has(.print-resume) > :not(.print-resume) { display: none; }
   html:root { color-scheme: light; background: white; }
   html body { color: #14142a; background: white; }
   .print-resume { display: block; font: 10pt/1.28 Arial, sans-serif; }
@@ -21,10 +21,10 @@
     padding-bottom: 2pt;
   }
   .print-resume ul { margin: 0; padding-left: 14pt; list-style: disc; }
-  .print-resume li { margin-bottom: 1.8pt; break-inside: avoid; }
+  .print-resume li { margin-bottom: 1.4pt; break-inside: avoid; }
   .print-resume p { margin: 0 0 3pt; }
   .print-resume article { break-inside: avoid; margin: 0 0 9pt; }
   .print-resume article p { color: #454562; margin-top: 2pt; }
   .print-resume .print-skills ul { columns: 2; column-gap: 22pt; }
-  .print-resume .print-skills, .print-resume .print-contact { break-inside: avoid; }
+  .print-resume .print-skills, .print-resume .print-education, .print-resume .print-certs { break-inside: avoid; }
 }

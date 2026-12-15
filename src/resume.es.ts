@@ -36,14 +36,24 @@ export const spanishData: CandidateData = {
     "Python y Bash",
     "PHP y Laravel",
     "Contenedores (Docker, Helm)",
-    "IA, MLOps y GenAI",
-    "Liderazgo técnico"
+    "IA generativa (GenAI, Claude, API de OpenAI)",
+    "Liderazgo técnico",
+    "Inferencia de LLM en Kubernetes con GPU",
+    "MLOps y monitorización de modelos"
   ],
   experience: [
     {
       company: candidateData.experience[0].company,
       role: candidateData.experience[0].role,
       dates: "nov 2022 – actualidad",
+      highlights: {
+        title: "IA generativa y MLOps",
+        bullets: [
+          "Integré Claude y la API de OpenAI en aplicaciones para incorporar funciones de IA generativa.",
+          "Desplegué modelos de lenguaje (LLM) en Kubernetes para inferencia con GPU.",
+          "Monitoricé el rendimiento de los modelos tras el despliegue como parte del proceso de MLOps."
+        ]
+      },
       bullets: [
         "Gestiono redes, almacenamiento y balanceo de carga en Kubernetes en varias zonas de disponibilidad.",
         "Reduje un 35% el tiempo para hallar la causa de los incidentes con diagnósticos de Linux y Kubernetes.",
