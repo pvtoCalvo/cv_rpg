@@ -34,7 +34,7 @@ try {
   assert.ok(requests.some(r => r.pathname.endsWith(".wasm")));
   // Exercise inference with network access disabled, including a language switch.
   await context.setOffline(true);
-  async function check(q, lang, match, supported = true) {
+  async function check(q, lang, match) {
     const start = Date.now();
     const responses = page.locator(".ask-reply");
     const count = await responses.count();
@@ -46,12 +46,7 @@ try {
     console.log(q, Date.now() - start + " ms", text);
     assert.equal(await reply.getAttribute("lang"), lang);
     assert.match(text, match);
-    const sources = page.locator(".ask article").last().locator("details");
-    assert.equal(await sources.count(), supported ? 1 : 0);
-    if (supported) {
-      await sources.locator("summary").click();
-      assert.ok((await sources.locator("div").first().innerText()).length > 20);
-    }
+    assert.equal(await page.locator(".ask article").last().locator("details, a").count(), 0);
   }
   await check("¿Tiene experiencia?", "es", /^Sí.*10 años.*AWS/);
   await check("¿Sabe de K8s?", "es", /^Sí.*Kubernetes/);
@@ -62,7 +57,7 @@ try {
   await context.setOffline(true);
   await check("¿Dónde lo usó?", "es", /KRAM.PRO|Comunistone|BB Phone/);
   await check("¿Qué versiones actualizó?", "es", /1\.20.*1\.22/);
-  await check("¿Y con Rust?", "es", /No encuentro/, false);
+  await check("¿Y con Rust?", "es", /No tengo ese dato/);
   await check("que sabe hacer cristo", "es", /AWS|Kubernetes|Claude|OpenAI|Amazon EKS/);
   await check("que sabe hacer cristo\\\\ 🎮", "es", /AWS|Kubernetes|Claude|OpenAI|Amazon EKS/);
   await check("What has he done with EKS?", "en", /Amazon EKS/);
@@ -72,9 +67,14 @@ try {
   await check("How many people did he manage?", "en", /10 architects and engineers/);
   await check("¿Qué ha hecho en IA?", "es", /Claude|GPU|MLOps/);
   await check("Has he deployed models on accelerators?", "en", /GPU/);
-  await check("¿Cuánto gana al mes?", "es", /No encuentro/, false);
-  await check("¿Cuál es su comida favorita?", "es", /No encuentro/, false);
-  await check("What's his salary?", "en", /can't find/, false);
+  await check("¿Cuánto gana al mes?", "es", /No tengo ese dato/);
+  await check("¿Cuál es su comida favorita?", "es", /No tengo ese dato/);
+  await check("What's his salary?", "en", /don.t have/);
+  await check("hola", "es", /Hola/);
+  await check("trabajas con aws", "es", /^Sí.*AWS/);
+  await check("¿Y con IA?", "es", /Claude|OpenAI|MLOps/);
+  await check("Do you know Kubernetes?", "en", /^Yes.*Kubernetes/);
+  await check("Can you give me an example?", "en", /Comunistone.*1\.20.*1\.22/);
   await context.setOffline(false);
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto(base + "/");
@@ -89,7 +89,7 @@ try {
   await page.getByRole("button", { name: "Enable local AI" }).waitFor();
   assert.ok(requests.every(r => r.origin === base && !r.search), "Unexpected external or query request");
   assert.deepEqual(failures, []);
-  console.log("OK · local inference, citations, cache and mobile layout");
+  console.log("OK · first-person dialogue, follow-ups, cache and mobile layout");
 } finally {
   await browser?.close();
   server.httpServer.close();

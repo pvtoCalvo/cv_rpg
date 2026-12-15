@@ -4,13 +4,10 @@ import compatUrl from "@wllama/wllama-compat/wasm/wllama.wasm?url";
 import { detect } from "tinyld/light";
 import { weights } from "./ragCache";
 import models from "./models.json";
-import { contextualize, evidenceGap, entries, passages, prompt, rank, type Passage } from "./ragKnowledge";
-import type { ResumeLang } from "./types";
+import { classify, checkReply, direct, labels, persona, social, topics, unavailable, type Language, type Turn, type Answer } from "./ragKnowledge";
+export type { Turn, Answer } from "./ragKnowledge";
 
 export type Progress = number | "loading" | "indexing";
-export type Answer = { lang: ResumeLang; text: string; sources: Passage[] };
-export type Turn = Answer & { question: string };
-type Index = { docs: Passage[]; vectors: number[][] };
 const total = models.e5.bytes + models.qwen.bytes;
 
 function runtime() {
@@ -26,9 +23,9 @@ function runtime() {
 export class LocalCV {
   private encoder = runtime();
   private generator = runtime();
-  private indexes = new Map<ResumeLang, Index>();
+  private vectors?: number[][];
 
-  async start(lang: ResumeLang, signal: AbortSignal, update: (p: Progress) => void) {
+  async start(_lang: Language, signal: AbortSignal, update: (p: Progress) => void) {
     const e5 = await weights(models.e5, signal, n => update(Math.floor(n * 100 / total)));
     const qwen = await weights(models.qwen, signal, n => update(Math.floor((models.e5.bytes + n) * 100 / total)));
     signal.throwIfAborted();
@@ -41,90 +38,75 @@ export class LocalCV {
       ...cpu, embeddings: true, pooling_type: "mean", n_ctx: 512, n_batch: 512, n_ubatch: 512
     });
     signal.throwIfAborted();
-    await this.generator.loadModel([qwen], { ...cpu, n_ctx: 1536, n_batch: 256, n_ubatch: 256 });
+    await this.generator.loadModel([qwen], { ...cpu, n_ctx: 2048, n_batch: 256, n_ubatch: 256 });
     update("indexing");
-    await this.index(lang, signal);
+    this.vectors = [];
+    for (let i=0; i<labels.length; i+=4) {
+      signal.throwIfAborted();
+      this.vectors.push(...await this.embed(labels.slice(i, i + 4)));
+    }
   }
 
   private async embed(input: string[]) {
-    const result = await this.encoder.createEmbedding({ input, embd_normalize: 2 });
+    const result = await this.encoder.createEmbedding({ input: input.map(s => "query: " + s), embd_normalize: 2 });
     return result.data.map(({ embedding }) => {
       if (typeof embedding === "string") throw Error("Expected float embeddings");
       return embedding;
     });
   }
 
-  private async index(lang: ResumeLang, signal: AbortSignal) {
-    const existing = this.indexes.get(lang);
-    if (existing) return existing;
-    const docs = passages(lang);
-    const inputs = entries(docs).map(e => e.input);
-    const vectors: number[][] = [];
-    for (let i = 0; i < inputs.length; i += 3) {
-      signal.throwIfAborted();
-      vectors.push(...await this.embed(inputs.slice(i, i + 3)));
-    }
-    this.indexes.set(lang, { docs, vectors });
-    return { docs, vectors };
-  }
-
-  async ask(question: string, preferred: ResumeLang | "auto", fallback: ResumeLang, signal: AbortSignal, history: Turn[] = []): Promise<Answer> {
-    // This GGUF tokenizer has no byte fallback for arbitrary input (e.g.
-    // pasted markup and emoji). Keep ES/EN letters and technical punctuation.
-    question = question.normalize("NFKC").replace(/[^a-zA-Z0-9áéíóúüñÁÉÍÓÚÜÑ¿?¡!,.'+/:-]+/gu, " ").trim().slice(0, 300);
-    const previous = history[history.length - 1];
-    const detected = preferred === "auto" ? detect(question, { only: ["es", "en"] }) : preferred;
-    const lang = detected === "es" || detected === "en" ? detected : previous?.lang ?? fallback;
-    const unknown = { lang, text: lang === "es" ? "No encuentro ese dato en el CV." : "I can't find that information in the CV.", sources: [] };
-    if (!question) return unknown;
-    // Normalize technical shorthand once, before both retrieval and chat.
-    question = question.replace(/\bk8s\b/gi, "Kubernetes");
-    const { docs, vectors } = await this.index(lang, signal);
-    if (evidenceGap(question, docs)) return unknown;
-    const combined = contextualize(question, previous).normalize("NFKC")
-      .replace(/[^a-zA-Z0-9áéíóúüñÁÉÍÓÚÜÑ¿?¡!,.'+/:-]+/gu, " ").replace(/\bk8s\b/gi, "Kubernetes");
-    const inputs = combined === question ? [question] : [question, combined.slice(-380)];
-    const [query, context] = await this.embed(inputs.map(q => "query: " + q));
+  async ask(question: string, preferred: Language | "auto", fallback: Language, signal: AbortSignal, history: Turn[] = []): Promise<Answer> {
+    const last = history[history.length - 1];
+    const previous = history.slice(-3).reverse().find(turn => turn.topic);
+    const input = question.normalize("NFKC").replace(/[^a-zA-Z0-9áéíóúüñÁÉÍÓÚÜÑ¿?¡!,.'+/:-]+/gu, " ").trim()
+      .slice(0, 300).replace(/\bk8s\b/gi, "Kubernetes");
+    const detected = /[¿¡ñáéíóú]|\b(que|con|quiero|tengo|una|trabajas|haceis|hacemos|trabajais|sabes|sabe|hola|gracias|si|puedo|puedes|necesito|cuanto|aceptais|tienes)\b/i.test(input)
+      ? "es" : /\b(what|how|where|your|you|can|hello|hi|thanks|yes|does|with|he)\b/i.test(input)
+      ? "en" : detect(input, {only:["es","en"]});
+    const lang = preferred === "auto" ? (detected || last?.lang || fallback) as Language : preferred;
+    const es = lang === "es";
+    const smallTalk = social(input, lang);
+    if (smallTalk) return { lang, text: smallTalk };
+    const unknown = { lang, text: es ? "No tengo ese dato en mi CV. ¿Quieres que te cuente algo sobre mi experiencia profesional?" : "I don’t have that information in my CV. Would you like to hear about my professional experience?" };
+    if (!input || !this.vectors || unavailable(input)) return unknown;
+    const [query] = await this.embed([input]);
     signal.throwIfAborted();
-    let ranked = rank(docs, vectors, query, question);
-    const previousSources = previous?.sources.flatMap(s => docs.filter(d => d.title === s.title)) ?? [];
-    const indirect = context && previousSources.length && ranked[0].score < 0.34;
-    if (indirect) {
-      const related = rank(docs, vectors, context, combined);
-      ranked = related.map(hit => ({
-        ...hit, score: hit.score + (previousSources.includes(hit.doc) ? 0.055 : 0)
-      })).sort((a, b) => b.score - a.score);
+    const plan = classify(input, query, this.vectors, previous);
+    if (!plan) return unknown;
+    const {key, detail} = plan;
+    const [scope, example, next] = topics[key][lang];
+    if (plan.clarify) {
+      const prompts = topics[key].clarify;
+      const text = prompts?.[es ? 0 : 1] || (es ? "¿Qué parte te gustaría que concretara?" : "Which part would you like me to expand on?");
+      return {lang, topic: key, text, detail: true};
     }
-    if (ranked[0].score < 0.335) return unknown;
-    const sources = ranked.slice(0, 2).filter(hit => hit.score >= ranked[0].score - 0.012).map(hit => hit.doc);
-    // When the user asks for an example, surface additional dated evidence
-    // for the active subject instead of repeating the same sentence.
-    if (indirect && previous) {
-      const mentions = previous.question.replace(/\bk8s\b/gi, "Kubernetes").match(/[A-Za-z0-9]+/g) ?? [];
-      const names = mentions.filter(w => /[A-Z]/.test(w) && w.length >= 2 && docs.some(d => d.facts.join(" ").includes(w)));
-      const more = docs.flatMap(d => {
-        const facts = d.facts.filter(f => !previous.text.includes(f) && names.some(name => f.includes(name)));
-        return facts.length && d.title.includes("(") && !previousSources.includes(d) ? [{ ...d, facts }] : [];
-      });
-      if (more.length) sources.unshift(more[0]);
-    }
+    const fact = detail ? example : scope;
+    const messages = [
+      { role: "system" as const, content: persona[lang] + (es
+        ? " Responde en español, de forma directa y natural. Explica el dato indicado en una o dos frases. No saludes ni añadas preguntas, cifras, nombres o promesas."
+        : " Answer in English. Explain the given information naturally in one or two short sentences. Do not add greetings, questions, numbers, names or promises.") },
+      ...history.slice(-2).flatMap(turn => [
+        { role: "user" as const, content: turn.question.slice(0, 140) },
+        { role: "assistant" as const, content: turn.text.slice(0, 205) }
+      ]),
+      { role: "user" as const, content: input + (es ? "\nResponde con tus palabras a partir de este dato: " : "\nAnswer in your own words using this fact: ") + fact }
+    ];
     const output = await this.generator.createChatCompletion({
-      ...prompt(question, lang, sources, history), abortSignal: signal, max_tokens: 144,
-      temperature: 0, cache_prompt: true, chat_template_kwargs: { enable_thinking: false }
+      messages, abortSignal: signal, max_tokens: 96, temperature: 0,
+      cache_prompt: true, chat_template_kwargs: { enable_thinking: false }
     });
     signal.throwIfAborted();
-    // Only display complete, supported statements, even on a token limit.
-    const raw = output.choices[0].message.content ?? "";
-    const facts = [...new Set(sources.flatMap(s => s.facts))].filter(f => raw.includes(f))
-      .sort((a, b) => raw.indexOf(a) - raw.indexOf(b));
-    if (!facts.length) return unknown;
-    const confirmation = lang === "es" ? "Sí. " : "Yes. ";
-    const prefix = raw.startsWith(confirmation) && !facts[0].startsWith(confirmation) ? confirmation : "";
-    return { lang, text: prefix + facts.join(" "), sources: sources.filter(s => s.facts.some(f => facts.includes(f))) };
+    const body = checkReply(output.choices[0].message.content ?? "", fact, lang);
+    const yes = direct(input) && !["price","team"].includes(key) && !/\b(example|ejemplo|more|mas)\b/i.test(input);
+    const confirm = yes && /^(Trabajamos|Trabajo|Gestionamos|Ofrecemos|Podemos|Tengo|Hablo|Uso|Damos|He |Llevo|We |I )/.test(body);
+    const prefix = yes ? (confirm ? (es ? "Sí, " : "Yes, ") : (es ? "Sí. " : "Yes. ")) : "";
+    const sentence = confirm && !body.startsWith("I ") ? body[0].toLowerCase() + body.slice(1) : body;
+    const followup = next && !detail && !history.slice(-3).some(t => t.text.includes(next)) ? " " + next : "";
+    return { lang, topic:key, detail, text: prefix + sentence + followup };
   }
 
   async close() {
-    this.indexes.clear();
+    this.vectors = undefined;
     await Promise.allSettled([this.encoder.exit(), this.generator.exit()]);
   }
 }

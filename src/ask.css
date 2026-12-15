@@ -70,11 +70,7 @@ dialog.ask {
   clip-path: var(--corner);
 }
 .ask article + article, .ask article + .ask-query { margin-top: 21px; }
-.ask-reply { border-left: 3px solid var(--mint); padding-left: 13px; }
-.ask details { margin: 10px 0 2px 16px; font-size: .875rem; }
-.ask summary { color: var(--mint); cursor: pointer; }
-.ask details div { margin-top: 8px; padding: 10px; background: #15152d; }
-.ask details b { color: var(--gold); }
+.ask-reply { max-width: 95%; padding-left: 13px; border-left: 3px solid var(--mint); line-height: 1.55; overflow-wrap: anywhere; }
 .ask form { padding: 16px 20px 10px; border-top: 2px solid var(--line); }
 .ask-row { gap: 7px; margin-bottom: 8px; }
 .ask input, .ask select {

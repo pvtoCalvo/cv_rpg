@@ -16,9 +16,10 @@ CV interactivo en React, Vite y TypeScript. El sitio funciona con los recursos d
 
 El botón de la cabecera abre un asistente en español e inglés. Al activarlo por primera vez, el navegador descarga los modelos del propio sitio (528 MB en total) y el motor de WebAssembly. El CV, los PDF y las páginas de los buscadores funcionan sin activar la IA. La descarga puede tardar varios minutos y la inferencia requiere memoria adicional, especialmente en móvil.
 
-- El navegador genera el índice a partir de los datos del CV en cada idioma. Multilingual E5 Small calcula los vectores de los fragmentos y de la pregunta. La búsqueda combina similitud semántica y coincidencias ponderadas por frecuencia para conservar nombres técnicos y siglas.
-- Qwen3 0.6B genera la respuesta en la CPU mediante WebAssembly con wllama. El personaje responde en primera persona. La generación se limita a hechos del CV y puede incluir una confirmación o un ejemplo del trabajo en una empresa. Se pueden desplegar los extractos originales. Si la puntuación es baja, el asistente indica que no encontró el dato. La búsqueda puede recuperar un apartado relacionado que no responda exactamente a la pregunta.
-- El chat usa los últimos dos turnos para interpretar preguntas de seguimiento y detecta el idioma automáticamente. El selector permite elegir español o inglés. Las preguntas, respuestas y fuentes se guardan en localStorage en este navegador hasta que se borra el historial o los datos del sitio. Si se bloquea el almacenamiento, el historial solo dura durante la sesión. Las consultas se procesan en el dispositivo.
+- El chat responde en primera persona. Multilingual E5 Small interpreta el tema de la conversación en español e inglés. Clasifica mensajes con etiquetas de intención y vocabulario técnico. No indexa las páginas.
+- Qwen3 0.6B redacta la respuesta en la CPU mediante WebAssembly con wllama. El perfil bilingüe de `src/ragKnowledge.ts` contiene la experiencia, ejemplos y preguntas de seguimiento. Actualízalo cuando cambie la trayectoria. El chat usa las certificaciones y el correo de `resume.data.ts`.
+- El modelo puede equivocarse de tema. Si la redacción altera cifras o se desvía demasiado del perfil, se usa el texto revisado de ese tema. Si falta información, el asistente puede pedir una aclaración.
+- El selector permite elegir idioma o detectarlo automáticamente. El historial y el tema se conservan en localStorage hasta que el visitante los borra o limpia los datos del sitio. El modelo recibe los dos últimos intercambios. Si el navegador bloquea el almacenamiento, los mensajes se mantienen en la pestaña. Las preguntas se procesan en el dispositivo.
 - La caché del navegador guarda los modelos por bloques si hay espacio. El visitante puede borrarlos. Al cerrar el diálogo, se libera la memoria de los modelos tras 90 segundos.
 - Usa HTTPS o localhost. Conserva las cabeceras COOP y COEP de Nginx en el proxy inverso para que WASM pueda usar hasta cuatro hilos. Sin aislamiento se usa un solo hilo.
 
@@ -28,7 +29,7 @@ El primer arranque de desarrollo y la compilación ejecutan `npm run models`. Do
 
 Para preparar los modelos desde copias locales, guarda los GGUF originales como `e5.gguf` y `qwen.gguf` y ejecuta `npm run models -- /ruta/a/los/archivos`. El script verifica ambas descargas y añade a E5 el metadato `token_type_count` que requiere llama.cpp. Los datos de los tensores permanecen intactos.
 
-Con Chrome instalado, ejecuta `npm run build` y después `npm run test:rag`. La prueba levanta una vista previa local, desactiva la red tras cargar los modelos y comprueba preguntas en ambos idiomas, fuentes, consultas sin datos, continuidad tras recargar, borrado del historial, caché y diseño móvil.
+Con Chrome instalado, ejecuta `npm run build` y después `npm run test:rag`. La prueba levanta una vista previa local, desactiva la red tras cargar los modelos y comprueba preguntas en ambos idiomas, primera persona, consultas sin datos, continuidad tras recargar, borrado del historial, caché y diseño móvil.
 
 Modelos y licencias en [ai-licenses.txt](public/ai-licenses.txt), [E5 Q8_0](https://huggingface.co/cstr/multilingual-e5-small-GGUF) y [Qwen3 Q4_K_M](https://huggingface.co/unsloth/Qwen3-0.6B-GGUF).
 
