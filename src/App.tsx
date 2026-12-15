@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AskCV } from "./AskCV";
 import { Icon } from "./Icon";
 import { PrintResume } from "./PrintResume";
 import { buildProfileResume, buildResumeJson, buildResumeMarkdown, getSectionOrder, pdfPaths } from "./resume.builders";
@@ -46,7 +47,7 @@ function readSection() {
   return sections.find(({ id }) => window.location.hash === `#${id}`) ?? sections[0];
 }
 
-function CareerHeader({ resume, stage }: { resume: ProfileResume; stage: number }) {
+function CareerHeader({ resume, stage, interactive }: { resume: ProfileResume; stage: number; interactive: boolean }) {
   const t = copy[resume.lang];
   const xp = Math.round(((stage + 1) / resume.experience.length) * 100);
   return (
@@ -76,6 +77,7 @@ function CareerHeader({ resume, stage }: { resume: ProfileResume; stage: number 
           <a className="button" href={`https://${resume.contact.linkedin}`} target="_blank" rel="noopener noreferrer">
             <Icon name="linkedin" />LinkedIn<Icon name="external" />
           </a>
+          {interactive && <AskCV lang={resume.lang} />}
         </div>
       </div>
     </div>
@@ -381,7 +383,7 @@ export default function App({ staticLang }: { staticLang?: ResumeLang }) {
             </a>
           </div>
         </div>
-        <CareerHeader resume={resume} stage={stage} />
+        <CareerHeader resume={resume} stage={stage} interactive={!staticLang} />
       </header>
       <main className="wrap" id="main-content" tabIndex={-1}>
         {(staticLang ? sections : [section]).map(({ id }) => (

@@ -3,6 +3,10 @@ FROM node:20-alpine AS build
 
 WORKDIR /app
 
+COPY models.mjs ./
+COPY src/models.json ./src/
+RUN node models.mjs
+
 COPY package.json package-lock.json ./
 RUN npm ci
 
