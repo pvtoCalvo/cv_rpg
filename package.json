@@ -4,23 +4,31 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "models": "node models.mjs",
+    "predev": "npm run models",
     "dev": "vite",
+    "prebuild": "npm run models",
     "build": "tsc -b && vite build",
     "postbuild": "node prerender.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:rag": "node test-rag.mjs"
   },
   "dependencies": {
     "@fontsource-variable/space-grotesk": "^5.3.1",
     "@fontsource/jersey-10": "^5.3.1",
     "@fontsource/pixelify-sans": "^5.3.1",
+    "@wllama/wllama": "4.0.0",
+    "@wllama/wllama-compat": "4.0.0",
     "marked": "^13.0.3",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "tinyld": "1.3.4"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.2",
+    "playwright-core": "1.66.0",
     "typescript": "^5.6.2",
     "vite": "^5.4.8"
   }
