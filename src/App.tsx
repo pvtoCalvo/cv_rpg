@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "./Icon";
 import { PrintResume } from "./PrintResume";
-import { buildProfileResume, buildResumeJson, buildResumeMarkdown, getSectionOrder } from "./resume.builders";
+import { buildProfileResume, buildResumeJson, buildResumeMarkdown, getSectionOrder, pdfPaths } from "./resume.builders";
 import { initWebMCP } from "./webmcp";
 import type { ProfileResume, ResumeLang } from "./types";
 
@@ -14,30 +14,29 @@ const sections = [
 
 const copy = {
   en: {
-    skip: "Skip to content", nav: "Résumé", lang: "Language", print: "Save PDF",
-    printHint: "Print or save the complete CV as a PDF", mail: "Contact me",
+    skip: "Skip to content", nav: "Résumé", lang: "Language", print: "Download PDF",
+    printHint: "Download the one-page CV in English", mail: "Contact me",
     level: "LVL", xp: "Experience", log: "Quest log", quest: "Quest", ongoing: "In progress",
-    done: "Completed", later: "Later quests", skills: "Skills unlocked", all: "All skills", leadership: "Technical leadership",
+    done: "Completed", later: "Later quests", skills: "Skills unlocked", all: "All skills", general: "AI, containers and scripting",
     certs: "Certifications", results: "Impact", profile: "About me", languages: "Languages",
-    work: "Work authorization", preferences: "Work preferences", guides: "Cloud guides"
+    work: "Work authorization", preferences: "Location and availability", guides: "Cloud guides"
   },
   es: {
-    skip: "Saltar al contenido", nav: "Currículum", lang: "Idioma", print: "Guardar PDF",
-    printHint: "Imprimir o guardar el CV completo en PDF", mail: "Contacto",
+    skip: "Saltar al contenido", nav: "Currículum", lang: "Idioma", print: "Descargar PDF",
+    printHint: "Descargar el CV de una página en español", mail: "Contacto",
     level: "NIV", xp: "Experiencia", log: "Mis misiones", quest: "Misión", ongoing: "En curso",
-    done: "Completada", later: "Misiones posteriores", skills: "Habilidades desbloqueadas", all: "Ver todas", leadership: "Liderazgo técnico",
+    done: "Completada", later: "Misiones posteriores", skills: "Habilidades desbloqueadas", all: "Ver todas", general: "IA, contenedores y programación",
     certs: "Certificaciones", results: "Impacto", profile: "Sobre mí", languages: "Idiomas",
-    work: "Permiso de trabajo", preferences: "Preferencias de trabajo", guides: "Guías de nube"
+    work: "Permiso de trabajo", preferences: "Ubicación y disponibilidad", guides: "Guías de nube"
   }
 };
 
 // Indices in the hybrid résumé's competency list, from the first job to the latest.
-const skillStages = [[14, 9], [7, 8, 16], [3, 2, 4, 5, 6, 10, 11, 12], [0, 1, 13, 15]];
+const skillStages = [[15, 11], [9, 10, 17, 16], [3, 6, 7, 18, 19, 12, 13, 2], [0, 1, 14]];
+const generalSkills = [5, 4, 8];
 
 function stageSkills(resume: ProfileResume, stage: number) {
-  const skills = (skillStages[stage] ?? []).map((index) => resume.competencies[index]);
-  if (stage === skillStages.length - 1) skills.push(copy[resume.lang].leadership);
-  return skills;
+  return skillStages[stage].map((index) => resume.competencies[index]);
 }
 
 function readSection() {
@@ -61,8 +60,13 @@ function CareerHeader({ resume, stage }: { resume: ProfileResume; stage: number 
           </div>
           <span className="xp">{xp}% XP</span>
         </div>
-        <h1>Cristo Fernando</h1>
-        <p className="headline">Platform Lead <span>/</span> Principal DevOps &amp; SRE</p>
+        <h1>{resume.name}</h1>
+        <p className="headline">{resume.headline}</p>
+        <ul className="credentials" aria-label={t.certs}>
+          {resume.certifications.slice(0, 2).map((cert) => (
+            <li key={cert}><Icon name="star" />{cert}</li>
+          ))}
+        </ul>
         <div className="contacts">
           <a className="button" href={`mailto:${resume.contact.email}`}><Icon name="mail" />{t.mail}</a>
           <a className="button" href={`https://${resume.contact.linkedin}`} target="_blank" rel="noopener noreferrer">
@@ -166,8 +170,14 @@ function Skills({ resume, selected }: { resume: ProfileResume; selected: number 
   return (
     <section>
       <h2 className="section-title">
-        <Icon name="flask" />{sections[1][resume.lang]} · {count(unlocked)}/{count(jobs)}
+        <Icon name="flask" />{sections[1][resume.lang]} · {count(unlocked) + generalSkills.length}/{count(jobs) + generalSkills.length}
       </h2>
+      <div className="panel additional-skills">
+        <h3>{t.general}</h3>
+        <ul className="tags">
+          {generalSkills.map((index) => <li key={index}>{resume.competencies[index]}</li>)}
+        </ul>
+      </div>
       {renderJobs(unlocked)}
       {later.length > 0 && (
         <>
@@ -201,7 +211,7 @@ function Achievements({ resume }: { resume: ProfileResume }) {
 
 function Profile({ resume }: { resume: ProfileResume }) {
   const t = copy[resume.lang];
-  const summary = resume.sectionOrder.find(({ id }) => id === "summary");
+  const sectionTitle = (key: string) => resume.sectionOrder.find(({ id }) => id === key)?.title;
   return (
     <div className="journey">
       <section>
@@ -219,9 +229,14 @@ function Profile({ resume }: { resume: ProfileResume }) {
         </div>
       </section>
       <section className="panel">
-        <h2>{summary?.title}</h2>
+        <h2>{sectionTitle("summary")}</h2>
         <ul className="bullets">
           {resume.summary.map((line) => <li key={line}>{line}</li>)}
+        </ul>
+        <h2>{sectionTitle("education")}</h2>
+        <ul className="bullets">
+          <li>{resume.education}</li>
+          <li>{resume.teaching}</li>
         </ul>
         <h2>{resume.focusTitle}</h2>
         <ul className="bullets">
@@ -304,9 +319,10 @@ export default function App() {
                   onClick={() => setLang(option)}>{option.toUpperCase()}</button>
               ))}
             </div>
-            <button type="button" className="button save" title={t.printHint} aria-label={t.print} onClick={() => window.print()}>
+            <a className="button save" title={t.printHint} aria-label={t.print}
+              href={pdfPaths[lang]} download={`Cristo-Abadia-CV-${lang.toUpperCase()}.pdf`}>
               <Icon name="download" /><span>{t.print}</span><span className="compact">PDF</span>
-            </button>
+            </a>
           </div>
         </div>
         <CareerHeader resume={resume} stage={stage} />

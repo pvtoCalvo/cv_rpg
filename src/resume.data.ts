@@ -1,13 +1,15 @@
 import type { CandidateData, ProfileConfig, ProfileKey } from "./types";
 
+const headline = "Senior DevOps / Platform Engineer";
+
 export const candidateData: CandidateData = {
   name: "Cristo Fernando Abadia Lopez",
-  headline_base: "Platform Lead / Principal DevOps & Site Reliability Engineer",
+  headline_base: headline,
   contact: {
     email: "cv@kram.pro",
     linkedin: "linkedin.com/in/cristo-abadia",
     work_authorization: "EU passport holder",
-    work_preferences: "Remote, hybrid or on-site (flexible)"
+    work_preferences: "Spain (CET/CEST) · Remote · Available to overlap with US business hours and to travel"
   },
   summary_facts: [
     "10+ years owning production reliability, delivery standards, and operational excellence",
@@ -26,8 +28,8 @@ export const candidateData: CandidateData = {
   core_competencies: [
     "Platform Engineering",
     "Site Reliability Engineering (SRE)",
-    "Kubernetes Operations",
-    "Cloud Infrastructure (AWS 60%, Azure 40%)",
+    "Kubernetes & Amazon EKS (AWS EKS)",
+    "Cloud Infrastructure (AWS, Azure)",
     "Infrastructure as Code (Terraform, Ansible)",
     "CI/CD and Release Safety (GitLab CI, Argo CD, GitHub Actions)",
     "Observability (Prometheus, Grafana, Datadog, ELK, CloudWatch)",
@@ -39,20 +41,23 @@ export const candidateData: CandidateData = {
     "Cost Optimization",
     "MySQL Operations",
     "API Development and Integration",
-    "Python Automation",
-    "PHP & Laravel"
+    "Python & Bash",
+    "PHP & Laravel",
+    "Containers (Docker, Helm)",
+    "AI, MLOps & GenAI",
+    "Technical leadership"
   ],
   experience: [
     {
       company: "KRAM.PRO / Freelance",
-      role: "Production and Systems Engineer",
+      role: headline,
       dates: "Nov 2022 - Present",
       bullets: [
-        "Designed and operated production Kubernetes platforms across availability zones, including ingress, load balancing, WAF, network segmentation, CSI storage and rollouts.",
-        "Cut time to root cause by 35% with diagnostics for kernel, disk, network interface and Kubernetes node health.",
-        "Standardized cloud networking and IAM with infrastructure as code, drift detection, policy checks, runbooks and API automation in Python and PHP/Laravel.",
-        "Improved release reliability by adding consistent checks for infrastructure and platform changes.",
-        "Led incident response and postmortems, turning findings into preventive fixes and platform standards."
+        "Design and operate multi-zone Kubernetes platforms, including networking, storage and load balancing.",
+        "Cut time to root cause by 35% with diagnostics for Linux hosts and Kubernetes nodes.",
+        "Standardized cloud networking and IAM with infrastructure as code and automated policy checks.",
+        "Automated API workflows in Python and PHP/Laravel and added checks for infrastructure drift before releases.",
+        "Lead incident response and postmortems, turning findings into preventive fixes and operational procedures."
       ]
     },
     {
@@ -60,23 +65,23 @@ export const candidateData: CandidateData = {
       role: "Senior SRE & DevOps (Tech Lead)",
       dates: "Nov 2021 - Nov 2022",
       bullets: [
-        "Hands-on tech lead establishing DevOps/SRE guardrails across Infrastructure as Code, CI/CD, observability, and API delivery patterns, including Python automation and PHP/Laravel service practices for multiple teams.",
-        "Improved delivery pipelines and release strategies (progressive delivery and rollback readiness) to reduce deployment risk.",
-        "Standardized AWS/Azure foundations and hardened images to strengthen security baselines and enable repeatable provisioning.",
-        "Improved mean time to detect by 25% through alert tuning and SLO-aligned dashboards; aligned monitoring to operational health reviews and on-call readiness.",
-        "Strengthened resilience through failover and restore exercises for Kubernetes and MySQL across regions; validated backup/restore procedures and runbooks."
+        "Migrated production workloads to Amazon EKS across multiple availability zones (multi-AZ).",
+        "Upgraded Kubernetes from 1.20 to 1.22 on two production clusters running about 20 services each.",
+        "Reduced mean time to detect incidents by 25% with targeted alerts and SLO-based dashboards.",
+        "Introduced progressive deployments and rollback plans across teams and standardized AWS and Azure infrastructure.",
+        "Tested cross-region failover and recovery for Kubernetes and MySQL, validating backups and recovery procedures."
       ]
     },
     {
-      company: "BB PHONE LENVATE SL",
-      role: "Site Reliability Engineer",
+      company: "BB Phone Levante SL",
+      role: "Head of Engineering",
       dates: "Nov 2019 - Nov 2021",
       bullets: [
-        "Built cross-tier observability and alerting (application, load balancer, database); reduced cost by 20% and improved uptime via tuned autoscaling and routing policies.",
-        "Led Kubernetes enablement with standardized deployment templates, ingress patterns, operational playbooks, and security controls.",
-        "Supported MySQL operations and reliability improvements, coordinating upgrades and validating backup/restore procedures.",
-        "Participated in on-call operations and incident response; produced RCAs and improved runbooks to reduce recurring incidents.",
-        "Reduced operational toil through API integrations, Python-based automation, and PHP/Laravel operational tooling standardization."
+        "Led a team of 10 architects and engineers responsible for infrastructure and service reliability.",
+        "Reduced costs by 20% and improved uptime by tuning autoscaling and traffic routing.",
+        "Led Kubernetes adoption with shared deployment templates, ingress rules and security controls.",
+        "Coordinated MySQL upgrades and tested backup and recovery procedures.",
+        "Handled on-call incidents and updated runbooks to prevent recurring failures."
       ]
     },
     {
@@ -84,16 +89,22 @@ export const candidateData: CandidateData = {
       role: "Site Reliability Engineer",
       dates: "Aug 2014 - Nov 2019",
       bullets: [
-        "Owned DNS/DHCP services in a telecom production environment, ensuring stability and availability for core network workloads.",
-        "Standardized and automated OSS workflows and operational tasks through API integrations, Python automation, and PHP/Laravel tooling, reducing manual effort by 20% and improving process reliability.",
-        "Owned and maintained provisioning/operations support systems (including an ACS - Auto Configuration Server) and internal services supporting day-to-day operations.",
-        "Led incident troubleshooting across Linux and networking layers (TCP/IP, DNS, TLS), driving RCA and permanent fixes; reduced downtime by 30%.",
-        "Created SOPs/runbooks and standardized processes to speed up incident response and knowledge sharing."
+        "Managed production DNS and DHCP services for a telecommunications network.",
+        "Reduced manual work by 20% by automating operations with APIs, Python and PHP/Laravel.",
+        "Cut downtime by 30% by identifying and fixing recurring Linux and network issues.",
+        "Maintained provisioning systems, including an Auto Configuration Server (ACS), and internal support services.",
+        "Documented incident response procedures to help other engineers troubleshoot network issues."
       ]
     }
   ],
-  certifications: ["Kubestronaut", "CKA", "CKAD", "CKS", "KCNA", "KCSA"],
-  languages: ["Spanish", "English"]
+  certifications: [
+    "AWS Certified Solutions Architect – Professional",
+    "Claude Certified Architect – Professional",
+    "Kubestronaut", "CKA", "CKAD", "CKS", "KCNA", "KCSA"
+  ],
+  education: "Higher Vocational Diploma (Técnico Superior), 2013",
+  teaching: "1–2 years of experience teaching technical courses.",
+  languages: ["Spanish (native)", "English (C1)"]
 };
 
 export const profileLabels: Record<ProfileKey, string> = {
@@ -104,10 +115,6 @@ export const profileLabels: Record<ProfileKey, string> = {
 
 export const profileConfigs: Record<ProfileKey, ProfileConfig> = {
   platform_sre: {
-    headline: {
-      es: "Platform Lead / Principal Site Reliability Engineer",
-      en: "Platform Lead / Principal Site Reliability Engineer"
-    },
     summary: {
       es: [
         "10+ años liderando fiabilidad en producción, estándares de entrega y excelencia operativa.",
@@ -149,7 +156,8 @@ export const profileConfigs: Record<ProfileKey, ProfileConfig> = {
         { id: "focus", title: "Fiabilidad y Observabilidad" },
         { id: "experience", title: "Experiencia" },
         { id: "skills", title: "Competencias clave" },
-        { id: "certs", title: "Certificaciones e Idiomas" },
+        { id: "education", title: "Estudios y docencia" },
+        { id: "certs", title: "Certificaciones e idiomas" },
         { id: "contact", title: "Contacto" }
       ],
       en: [
@@ -158,23 +166,14 @@ export const profileConfigs: Record<ProfileKey, ProfileConfig> = {
         { id: "focus", title: "Reliability and Observability" },
         { id: "experience", title: "Experience" },
         { id: "skills", title: "Core Competencies" },
-        { id: "certs", title: "Certifications and Languages" },
+        { id: "education", title: "Education and teaching" },
+        { id: "certs", title: "Certifications and languages" },
         { id: "contact", title: "Contact" }
       ]
     },
-    competencyOrder: [1, 0, 2, 6, 8, 7, 9, 10, 3, 4, 12, 11, 13, 14, 15, 16, 5],
-    experienceBulletOrder: [
-      [1, 4, 0, 3, 2],
-      [3, 4, 0, 1, 2],
-      [0, 3, 1, 2, 4],
-      [3, 0, 4, 1, 2]
-    ]
+    competencyOrder: [1, 0, 2, 17, 18, 19, 6, 8, 7, 9, 10, 3, 4, 12, 11, 13, 14, 15, 16, 5]
   },
   devops: {
-    headline: {
-      es: "Platform Lead / Principal DevOps Engineer",
-      en: "Platform Lead / Principal DevOps Engineer"
-    },
     summary: {
       es: [
         "10+ años elevando estándares de entrega, fiabilidad y excelencia operativa en producción.",
@@ -216,7 +215,8 @@ export const profileConfigs: Record<ProfileKey, ProfileConfig> = {
         { id: "focus", title: "Entrega, IaC y CI/CD" },
         { id: "experience", title: "Experiencia" },
         { id: "skills", title: "Competencias clave" },
-        { id: "certs", title: "Certificaciones e Idiomas" },
+        { id: "education", title: "Estudios y docencia" },
+        { id: "certs", title: "Certificaciones e idiomas" },
         { id: "contact", title: "Contacto" }
       ],
       en: [
@@ -225,83 +225,64 @@ export const profileConfigs: Record<ProfileKey, ProfileConfig> = {
         { id: "focus", title: "Delivery, IaC and CI/CD" },
         { id: "experience", title: "Experience" },
         { id: "skills", title: "Core Competencies" },
-        { id: "certs", title: "Certifications and Languages" },
+        { id: "education", title: "Education and teaching" },
+        { id: "certs", title: "Certifications and languages" },
         { id: "contact", title: "Contact" }
       ]
     },
-    competencyOrder: [5, 4, 14, 15, 16, 0, 3, 11, 2, 6, 7, 8, 9, 12, 10, 13, 1],
-    experienceBulletOrder: [
-      [2, 3, 0, 4, 1],
-      [0, 1, 2, 3, 4],
-      [1, 4, 0, 2, 3],
-      [1, 2, 4, 3, 0]
-    ]
+    competencyOrder: [5, 4, 2, 17, 18, 19, 14, 15, 16, 0, 3, 11, 6, 7, 8, 9, 12, 10, 13, 1]
   },
   hybrid: {
-    headline: {
-      es: "Platform Lead / Principal DevOps & Site Reliability Engineer",
-      en: "Platform Lead / Principal DevOps & Site Reliability Engineer"
-    },
     summary: {
       es: [
-        "Llevo más de 10 años mejorando la fiabilidad en producción, los procesos de entrega y las operaciones.",
-        "Diseño y opero plataformas en la nube con Kubernetes y controles para que los equipos desplieguen de forma segura.",
-        "Estoy disponible para guardias y respuesta a incidentes.",
-        "Uso la observabilidad y las revisiones de incidentes para corregir problemas de raíz.",
-        "Trabajo con varios equipos para definir la dirección técnica, implementar soluciones y eliminar bloqueos."
+        "Llevo más de 10 años trabajando en infraestructura de producción, desde redes de telecomunicaciones hasta plataformas en AWS y Kubernetes.",
+        "En BB Phone Levante dirigí a 10 arquitectos e ingenieros y en Comunistone migré servicios a Amazon EKS multi-AZ.",
+        "Combino la ingeniería de plataformas con la automatización de despliegues y la respuesta a incidentes."
       ],
       en: [
-        "10+ years balancing production reliability, delivery standards, and operational excellence.",
-        "Cloud and Kubernetes experience across platform foundations, guardrails, and stable operations.",
-        "Available for on-call rotations and incident response coverage.",
-        "Uses observability, incident management, and postmortems to drive permanent improvements.",
-        "Hands-on cross-functional technical leadership across strategy, execution, and blocker removal."
+        "I have spent over 10 years running production infrastructure, from telecom networks to cloud platforms on AWS and Kubernetes.",
+        "I led a team of 10 architects and engineers at BB Phone Levante and migrated services to multi-AZ Amazon EKS at Comunistone.",
+        "My work combines platform engineering, deployment automation and incident response."
       ]
     },
     focusTitle: {
-      es: "Fiabilidad y Entrega",
-      en: "Reliability and Delivery"
+      es: "Fiabilidad y entrega",
+      en: "Reliability and delivery"
     },
     focusBullets: {
       es: [
-        "Controles de despliegue para equilibrar estabilidad y rapidez de entrega.",
-        "IaC, CI/CD y observabilidad como base común para operación y entrega confiables.",
-        "Mejoras de plataforma a partir del análisis de las causas de los incidentes.",
-        "Automatización de las operaciones diarias para reducir tareas repetitivas."
+        "Infraestructura como código con Terraform y Ansible.",
+        "Despliegues progresivos y planes de reversión en Kubernetes.",
+        "Alertas basadas en objetivos de servicio y pruebas de recuperación."
       ],
       en: [
-        "Balances operational stability with delivery speed through release controls.",
-        "IaC, CI/CD, and observability as a shared foundation for reliable operations and delivery.",
-        "Incident response and RCA tightly integrated with platform improvements.",
-        "Day-2 automation and standardization to reduce operational toil."
+        "Infrastructure as code with Terraform and Ansible.",
+        "Progressive deployments and rollback plans on Kubernetes.",
+        "Alerts based on service objectives and regular recovery tests."
       ]
     },
     sectionOrder: {
       es: [
         { id: "summary", title: "Resumen" },
         { id: "impact", title: "Impacto" },
-        { id: "focus", title: "Fiabilidad y Entrega" },
+        { id: "focus", title: "Fiabilidad y entrega" },
         { id: "experience", title: "Experiencia" },
         { id: "skills", title: "Competencias clave" },
-        { id: "certs", title: "Certificaciones e Idiomas" },
+        { id: "education", title: "Estudios y docencia" },
+        { id: "certs", title: "Certificaciones e idiomas" },
         { id: "contact", title: "Contacto" }
       ],
       en: [
         { id: "summary", title: "Summary" },
         { id: "impact", title: "Impact" },
-        { id: "focus", title: "Reliability and Delivery" },
+        { id: "focus", title: "Reliability and delivery" },
         { id: "experience", title: "Experience" },
         { id: "skills", title: "Core Competencies" },
-        { id: "certs", title: "Certifications and Languages" },
+        { id: "education", title: "Education and teaching" },
+        { id: "certs", title: "Certifications and languages" },
         { id: "contact", title: "Contact" }
       ]
     },
-    competencyOrder: [0, 1, 5, 4, 14, 15, 16, 2, 6, 7, 8, 9, 3, 11, 10, 12, 13],
-    experienceBulletOrder: [
-      [0, 1, 2, 3, 4],
-      [0, 3, 1, 2, 4],
-      [0, 1, 3, 4, 2],
-      [0, 1, 3, 2, 4]
-    ]
+    competencyOrder: [0, 1, 3, 2, 17, 18, 4, 5, 15, 19, 6, 7, 8, 9, 11, 10, 12, 13, 14, 16]
   }
 };

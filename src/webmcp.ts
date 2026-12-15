@@ -1,3 +1,4 @@
+import { pdfPaths } from "./resume.builders";
 import type { ProfileKey, ResumeLang, ResumeLength, SectionMeta } from "./types";
 
 type UserInteractionResult = boolean | { confirmed?: boolean; accepted?: boolean };
@@ -183,7 +184,7 @@ function createTools(options: WebMCPOptions): WebMCPTool[] {
     },
     {
       name: "download_pdf",
-      description: "Requests user confirmation and opens print dialog for PDF export.",
+      description: "Requests confirmation to download the one-page PDF in the selected language.",
       inputSchema: {
         type: "object",
         properties: {
@@ -209,8 +210,8 @@ function createTools(options: WebMCPOptions): WebMCPTool[] {
         if (client && typeof client.requestUserInteraction === "function") {
           const promptMessage =
             lang === "es"
-              ? "Se abrira el cuadro de impresion para guardar el CV como PDF. Quieres continuar?"
-              : "This will open the print dialog to save the resume as PDF. Continue?";
+              ? "Se descargará el CV de una página en PDF. ¿Quieres continuar?"
+              : "Download the one-page CV as a PDF?";
 
           const interactionResult = await client.requestUserInteraction({
             type: "confirm",
@@ -230,7 +231,10 @@ function createTools(options: WebMCPOptions): WebMCPTool[] {
         if (options.setActiveLang) {
           options.setActiveLang(lang);
         }
-        window.print();
+        const download = document.createElement("a");
+        download.href = pdfPaths[lang];
+        download.download = `Cristo-Abadia-CV-${lang.toUpperCase()}.pdf`;
+        download.click();
         return { status: "ok" };
       }
     }
