@@ -7,32 +7,32 @@ import "./ask.css";
 
 const copy = {
   es: {
-    open: "Preguntar al CV", title: "Chat con el CV de Cristo", intro: "Explora mi experiencia",
-    help: "Pregúntame por la experiencia de Cristo en español o inglés. Puedes hacer preguntas de seguimiento y consultar las fuentes.",
+    open: "Preguntar al CV", title: "Chatea con Cristo", intro: "Explora mi experiencia",
+    help: "Soy el asistente de IA de Cristo. Pregúntame en español o en inglés sobre mi experiencia, mis proyectos o mi forma de trabajar.",
     size: "Primera descarga de unos 545 MB. El navegador guardará los modelos si tiene espacio. Puede tardar más en móvil.",
     privacy: "El chat se guarda en este navegador hasta que borres el historial.", start: "Activar IA local", resume: "Continuar chat",
     storage: "Borrar modelos", cached: "Los dos modelos están guardados en este navegador.", licenses: "Licencias",
     close: "Cerrar", cancel: "Cancelar", download: "Preparando modelos", loading: "Cargando IA local",
-    indexing: "Leyendo el CV", thinking: "Buscando en el CV…", ask: "Enviar", placeholder: "Escribe tu pregunta…",
-    language: "Idioma de respuesta", sources: "Ver fuentes", reset: "Borrar historial", note: "La IA puede equivocarse. Comprueba las fuentes.",
+    indexing: "Preparando el chat", thinking: "Escribiendo…", ask: "Enviar", placeholder: "Escribe tu pregunta…",
+    language: "Idioma de respuesta", reset: "Borrar historial", note: "La IA puede equivocarse. Puedes contrastar los detalles en mi CV.",
     error: "No se pudo iniciar la IA. Comprueba la conexión y la memoria disponible e inténtalo de nuevo.",
     temporary: "No se pudo guardar el historial. El chat solo estará disponible en esta pestaña.",
     failed: "No se pudo completar la respuesta. Prueba otra vez.", retry: "Reintentar",
-    examples: ["¿Tiene experiencia?", "¿Sabe de K8s?", "¿Qué ha hecho en IA?"]
+    examples: ["¿A qué te dedicas?", "¿Trabajas con K8s?", "¿Qué has hecho con IA?"]
   },
   en: {
-    open: "Ask the CV", title: "Chat about Cristo", intro: "Explore my experience",
-    help: "Ask about Cristo’s experience in English or Spanish. You can ask follow-up questions and check the sources.",
+    open: "Ask the CV", title: "Chat with Cristo", intro: "Explore my experience",
+    help: "I'm Cristo’s AI assistant. Ask me about my experience, projects or how I work, in English or Spanish.",
     size: "About 545 MB on first use. Your browser saves the models if space allows. It may take longer on mobile.",
     privacy: "Your chat stays in this browser until you clear the history.", start: "Enable local AI", resume: "Continue chat",
     storage: "Remove models", cached: "Both models are saved in this browser.", licenses: "Licenses",
     close: "Close", cancel: "Cancel", download: "Preparing models", loading: "Loading local AI",
-    indexing: "Reading the CV", thinking: "Searching the CV…", ask: "Send", placeholder: "Ask a question…",
-    language: "Answer language", sources: "View sources", reset: "Clear history", note: "AI can make mistakes. Check the sources.",
+    indexing: "Preparing the chat", thinking: "Typing…", ask: "Send", placeholder: "Ask a question…",
+    language: "Answer language", reset: "Clear history", note: "AI can make mistakes. Check details in my CV.",
     error: "Could not start the AI. Check your connection and available memory, then try again.",
     temporary: "Storage unavailable. This chat is only available in this tab.",
     failed: "Could not complete the answer. Please try again.", retry: "Retry",
-    examples: ["What can Cristo do?", "Does he know K8s?", "What has he done with AI?"]
+    examples: ["What do you do?", "Do you work with K8s?", "What have you built with AI?"]
   }
 };
 
@@ -161,7 +161,7 @@ export function AskCV({ lang }: { lang: ResumeLang }) {
     }}>
       <header>
         <span className="sprite player stage-3" aria-hidden="true" />
-        <div><h2 id="ask-title">{t.title}</h2><small>WASM · E5 + Qwen3</small></div>
+        <div><h2 id="ask-title">{t.title}</h2><small>IA · Qwen3 · WASM</small></div>
         <button type="button" aria-label={t.close} onClick={() => modal.current?.close()}>×</button>
       </header>
       {!ready ? <div className="ask-intro">
@@ -186,10 +186,6 @@ export function AskCV({ lang }: { lang: ResumeLang }) {
           {turns.map((turn, i) => <article key={i}>
             <p className="ask-query" dir="auto">{turn.question}</p>
             <p className="ask-reply" lang={turn.lang}>{turn.text}</p>
-            {!!turn.sources.length && <details>
-              <summary>{t.sources} · {turn.sources.map(s => s.title.split(" · ")[0]).join(", ")}</summary>
-              {turn.sources.map((s, j) => <div key={j} lang={turn.lang}><b>{s.title}</b><p>{s.facts.join(" ")}</p></div>)}
-            </details>}
           </article>)}
           {pending && <><p className="ask-query">{pending}</p><p role="status">{t.thinking}</p></>}
           {error && <p role="alert">{t.failed}</p>}

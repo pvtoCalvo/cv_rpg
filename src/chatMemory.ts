@@ -2,17 +2,16 @@ import type { Turn } from "./ragEngine";
 
 export const chatKey = "cv-quest.chat.v1";
 
-// Only the display history and cited CV facts are stored. The runtime rebuilds
-// its evidence from the current CV every time the models are loaded.
+// Old conversations remain readable. Discard legacy excerpts when restoring them.
 export function readChat(): Turn[] {
   try {
     const data = JSON.parse(localStorage.getItem(chatKey) ?? "[]");
     return Array.isArray(data) ? data.filter(t =>
       typeof t?.question === "string" && typeof t.text === "string" &&
-      (t.lang === "es" || t.lang === "en") && Array.isArray(t.sources) &&
-      t.sources.every((s: Turn["sources"][number]) => typeof s?.title === "string" &&
-        Array.isArray(s.facts) && s.facts.every(f => typeof f === "string"))
-    ) : [];
+      (t.lang === "es" || t.lang === "en")
+    ).map(({ question, text, lang, topic, detail }) => ({
+      question, text, lang, topic: typeof topic === "string" ? topic : undefined, detail: detail === true
+    })) : [];
   } catch {
     return [];
   }
