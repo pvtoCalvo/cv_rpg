@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { marked } from "marked";
+import { Icon } from "../Icon";
 
 type GuideCategory = "aws" | "azure" | "monitoring" | "other";
 
@@ -139,7 +140,7 @@ const initialGuideId =
 const sectionConfig: Array<{ id: GuideCategory; label: string }> = [
   { id: "azure", label: "Azure" },
   { id: "aws", label: "AWS" },
-  { id: "monitoring", label: "Monitorizacion" },
+  { id: "monitoring", label: "Monitorización" },
   { id: "other", label: "Otros" }
 ];
 
@@ -154,14 +155,13 @@ function selectedGuideFromHash(): string | null {
 }
 
 export default function ComparacionesApp() {
+  const spanishCV = new URLSearchParams(window.location.search).get("lang") === "es";
   const [selectedGuideId, setSelectedGuideId] = useState(initialGuideId);
 
   useEffect(() => {
     const applyFromHash = () => {
       const id = selectedGuideFromHash();
-      if (id && guides.some((guide) => guide.id === id)) {
-        setSelectedGuideId(id);
-      }
+      setSelectedGuideId(guides.find((guide) => guide.id === id)?.id ?? initialGuideId);
     };
 
     applyFromHash();
@@ -176,30 +176,51 @@ export default function ComparacionesApp() {
 
   const html = useMemo(() => {
     if (!selectedGuide) {
-      return "<p>No hay guias cargadas en /docs.</p>";
+      return "<p>No hay guías disponibles.</p>";
     }
 
     const rawHtml = marked.parse(selectedGuide.markdown, { async: false }) as string;
 
     return rawHtml
+      .replace(/<table>/g, '<div class="table-wrap" role="region" aria-label="Tabla comparativa" tabindex="0"><table>')
+      .replace(/<\/table>/g, "</table></div>")
       .replace(/href="\.\/([^"]+)\.md"/g, (_, guideSlug: string) => `href="#guide=${guideSlug}"`)
       .replace(/href="([^"]+)\.md"/g, (_, guideSlug: string) => `href="#guide=${guideSlug}"`);
   }, [selectedGuide]);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.title = selectedGuide ? `${selectedGuide.title} · Comparaciones` : "Comparaciones";
+  }, [selectedGuide]);
+
   const chooseGuide = (guideId: string) => {
     setSelectedGuideId(guideId);
-    window.history.replaceState(null, "", `#guide=${guideId}`);
+    window.location.hash = `guide=${guideId}`;
   };
 
   return (
-    <main className="comparaciones-page">
-      <header className="comparaciones-card hero">
-        <p className="tag">Decision Guides</p>
-        <h1>Comparaciones</h1>
+    <>
+      <header className="guide-hero">
+        <div className="wrap">
+          <a className="return-link" href={spanishCV ? "/?lang=es" : "/"}><img src="/sword.svg" width="26" alt="" /> Volver al CV</a>
+          <h1>Comparaciones</h1>
+        </div>
       </header>
-
-      <div className="comparaciones-layout">
-        <aside className="comparaciones-card nav-card" aria-label="Guia selector">
+      <main className="wrap comparaciones-layout">
+        <label className="guide-select">
+          Seleccionar guía
+          <select value={selectedGuideId} onChange={(event) => chooseGuide(event.target.value)}>
+            {sectionConfig.map((section) => {
+              const items = guides.filter((guide) => guide.category === section.id);
+              return items.length > 0 && (
+                <optgroup key={section.id} label={section.label}>
+                  {items.map((item) => <option value={item.id} key={item.id}>{item.title}</option>)}
+                </optgroup>
+              );
+            })}
+          </select>
+        </label>
+        <aside className="nav-card" aria-label="Seleccionar guía">
           {sectionConfig.map((section) => {
             const sectionGuides = guides.filter((guide) => guide.category === section.id);
 
@@ -209,7 +230,7 @@ export default function ComparacionesApp() {
 
             return (
               <section key={section.id} className="nav-section">
-                <h2>{section.label}</h2>
+                <h2><Icon name="book" />{section.label}</h2>
                 <ul>
                   {sectionGuides.map((guide) => {
                     const active = guide.id === selectedGuide?.id;
@@ -233,17 +254,14 @@ export default function ComparacionesApp() {
           })}
         </aside>
 
-        <section className="comparaciones-card doc-card" aria-live="polite">
+        <section className="panel doc-card" aria-live="polite">
           {selectedGuide ? (
-            <>
-              <p className="doc-meta">Guia activa: {selectedGuide.title}</p>
-              <article className="markdown-body" dangerouslySetInnerHTML={{ __html: html }} />
-            </>
+            <article className="markdown-body" dangerouslySetInnerHTML={{ __html: html }} />
           ) : (
-            <p>No hay guias disponibles.</p>
+            <p>No hay guías disponibles.</p>
           )}
         </section>
-      </div>
-    </main>
+      </main>
+    </>
   );
 }
